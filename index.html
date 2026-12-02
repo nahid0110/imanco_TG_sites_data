@@ -1,0 +1,3485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IMAN-Co TG TT Management System</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  <style>
+    body {
+      background-color: #06030c;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      padding-top: 70px;
+      transition: background-color 0.3s ease;
+    }
+
+    /* Dynamic Purple Gradient Canvas Layer */
+    #bgCanvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: -1;
+      pointer-events: none;
+      display: block;
+    }
+
+    .navbar-brand {
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+    .card {
+      border: none;
+      border-radius: 10px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+      margin-bottom: 20px;
+    }
+    .card-header {
+      background-color: #ffffff;
+      border-bottom: 1px solid #e9ecef;
+      font-weight: 600;
+      border-top-left-radius: 10px !important;
+      border-top-right-radius: 10px !important;
+    }
+    .contact-card {
+      background-color: #f8f9fa;
+      border-left: 4px solid #0d6efd;
+      padding: 12px 15px;
+      margin-bottom: 10px;
+      border-radius: 4px;
+    }
+
+    /* status color */
+    .badge-status-informed { background-color: #1993bc; color: #fff; }
+    .badge-status-ontheway { background-color: #0d6efd; color: #fff; }
+    .badge-status-arrived { background-color: #6c39cc; color: #fff; }
+    .badge-status-working  { background-color: #0e6504; color: #fff; }
+    .badge-status-escalate { background-color: #fd7e14; color: #fff; }
+    .badge-status-resolved { background-color: #ffea00; color: #343434; }
+    .badge-status-closed { background-color: #df2e40; color: #ffffff; }
+    
+    /* [ACCESS ISSUE STATUS ANIMATION & COLOR CONTROL] */
+    .badge-status-accessissue { 
+      background-color: #dc3545; 
+      color: #ffffff; 
+      animation: accessPulse 1.2s infinite alternate; 
+    }
+
+    @keyframes accessPulse {
+      0% {
+        opacity: 1;
+        box-shadow: 0 0 8px rgba(220, 53, 69, 0.8);
+      }
+      100% {
+        opacity: 0.2;
+        box-shadow: 0 0 0px rgba(220, 53, 69, 0);
+      }
+    }
+
+    .row-resolved { background-color: #fff9e6 !important; }
+    .row-closed { background-color: #fce8e6 !important; }
+
+    /* 24-Hour Period Divider Row */
+    tr.tt-24h-divider td {
+      background-color: #e2e8f0 !important;
+      padding: 0 !important;
+      border-top: 2px solid #94a3b8 !important;
+      border-bottom: 2px solid #94a3b8 !important;
+      height: 10px;
+    }
+
+    .row-overdue { background-color: #ffe6e6 !important; animation: blink 2s infinite; }
+
+    .eta-timer {
+      font-weight: bold;
+      font-family: monospace;
+      font-size: 1.1rem;
+      white-space: nowrap;
+    }
+
+    /*Escalated Up To color*/
+    .badge-esc-none {
+      background-color: #6c757d;
+      color: #ffffff;
+    }
+    .badge-esc-1st {
+      background-color: #efa700;
+      color: #ffffff;
+    }
+    .badge-esc-2nd {
+      background-color: #f66802;
+      color: #ffffff;
+    }
+    .badge-esc-3rd {
+      background-color: #dc3545;
+      color: #ffffff;
+    }
+
+    .navbar {
+      z-index: 1030;
+    }
+
+    .text-expired {
+      color: #dc3545;
+      font-weight: bold;
+      white-space: nowrap;
+    }
+    .stat-card {
+      border-radius: 8px;
+      padding: 15px;
+      color: white;
+      text-align: center;
+      background-size: 200% auto;
+      transition: 0.5s;
+    }
+    .stat-card:hover {
+      background-position: right center;
+      color: #fff;
+      text-decoration: none;
+    }
+
+    /* TOP 6 DASHBOARD BOX GRADIENTS WITH HOVER EFFECT */
+    .stat-card-total {
+      background-image: linear-gradient(to right, #0f1e77 0%, #26D0CE 51%, #0f1e77 100%);
+    }
+    .stat-card-open {
+      background-image: linear-gradient(to right, #024367 0%, #85D8CE 51%, #024367 100%);
+    }
+    .stat-card-running {
+      background-image: linear-gradient(to right, #951203 0%, #ffc500 51%, #951203 100%);
+    }
+    .stat-card-resolved {
+      background-image: linear-gradient(to right, #3e8e19 0%, #a8e063 51%, #3e8e19 100%);
+    }
+    .stat-card-closed {
+      background-image: linear-gradient(to right, #ed4523 0%, #DD2476 51%, #ed4523 100%);
+    }
+    .stat-card-expired {
+      background-image: linear-gradient(to right, #161321 0%, #5f5a7a 51%, #161321 100%);
+    }
+
+    .search-alert-red {
+      background-color: #f8d7da;
+      color: #842029;
+      border: 1px solid #f5c2c7;
+      padding: 15px;
+      border-radius: 8px;
+      margin-top: 15px;
+      display: none;
+    }
+    .remarks-text-truncate {
+      max-width: 150px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .site-search-box {
+      background: #ffffff;
+      border-radius: 10px;
+      border: 1px solid #e3e8ee;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+      padding: 20px 24px;
+      margin-bottom: 20px;
+    }
+    .site-search-input-wrap {
+      position: relative;
+      flex: 1;
+    }
+    .site-search-input {
+      height: 52px;
+      font-size: 1.05rem;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 0 16px;
+      color: #0f172a;
+    }
+    .site-search-input:focus {
+      border-color: #0f766e;
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.12);
+      outline: none;
+    }
+    .btn-teal-search {
+      background-color: #0f766e;
+      border-color: #0f766e;
+      color: #ffffff;
+      height: 52px;
+      padding: 0 28px;
+      font-weight: 600;
+      border-radius: 8px;
+    }
+    .btn-teal-search:hover {
+      background-color: #115e59;
+      border-color: #115e59;
+      color: #ffffff;
+    }
+    .site-match-strip {
+      margin-top: 12px;
+      display: none;
+    }
+    .site-match-count-label {
+      color: #64748b;
+      font-size: 0.85rem;
+      margin-bottom: 10px;
+      font-weight: 500;
+    }
+    .site-match-pills-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .site-match-item-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background-color: #ffffff;
+      border: 1px solid #cbd5e1;
+      color: #0f172a;
+      font-weight: 700;
+      font-size: 0.85rem;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .site-match-item-pill .match-district {
+      color: #64748b;
+      font-weight: 500;
+      font-size: 0.8rem;
+    }
+    .site-match-item-pill:hover {
+      background-color: #0f766e;
+      border-color: #0f766e;
+      color: #ffffff;
+    }
+    .site-match-item-pill:hover .match-district {
+      color: #e2e8f0;
+    }
+    .site-clickable-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #f0fdfa;
+      border: 1px solid #99f6e4;
+      color: #0f766e;
+      font-weight: 700;
+      padding: 6px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .site-clickable-pill:hover {
+      background: #0f766e;
+      color: #ffffff;
+      border-color: #0f766e;
+    }
+    .site-detail-panel {
+      background: #ffffff;
+      border-radius: 10px;
+      border: 1px solid #e3e8ee;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+      padding: 24px 28px;
+    }
+    .site-id-heading {
+      font-size: 1.65rem;
+      font-weight: 700;
+      color: #0f172a;
+      margin: 0;
+      cursor: pointer;
+      display: inline-block;
+    }
+    .site-id-heading:hover {
+      color: #0f766e;
+    }
+    .site-submeta {
+      color: #64748b;
+      font-size: 0.9rem;
+      margin-top: 2px;
+    }
+    .site-meta-table {
+      margin-top: 18px;
+      border-top: 1px solid #eef2f6;
+      padding-top: 14px;
+    }
+    .site-meta-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 7px 0;
+      border-bottom: 1px dashed #eef2f6;
+      font-size: 0.9rem;
+    }
+    .site-meta-row:last-child {
+      border-bottom: none;
+    }
+    .site-meta-label {
+      color: #64748b;
+      font-weight: 600;
+    }
+    .site-meta-val {
+      color: #0f172a;
+      font-weight: 600;
+      text-align: right;
+    }
+    .pill-status-running {
+      background-color: #2e6107;
+      color: #edf3ef;
+      font-weight: 600;
+      font-size: 0.78rem;
+      padding: 4px 10px;
+      border-radius: 6px;
+    }
+    .pill-info-tag {
+      background-color: #f5cf14;
+      color: #414141;
+      font-weight: 600;
+      font-size: 0.78rem;
+      padding: 4px 10px;
+      border-radius: 6px;
+    }
+    .section-col-title {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: #334155;
+      margin-bottom: 12px;
+    }
+    .team-box-card {
+      border: 1px solid #e2e8f0;
+      border-left: 4px solid #0f766e;
+      border-radius: 8px;
+      padding: 14px 16px;
+      background: #ffffff;
+    }
+    .esc-row-card {
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 12px 16px;
+      background: #ffffff;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .esc-row-card:last-child {
+      margin-bottom: 0;
+    }
+    .esc-circle {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 0.8rem;
+      flex-shrink: 0;
+    }
+    .esc-circle-1 { background-color: #2b061e; color: #ffffff; }
+    .esc-circle-2 { background-color: #334155; color: #ffffff; }
+    .esc-circle-3 { background-color: #cbd5e1; color: #475569; }
+    .phone-link-teal {
+      color: #0f766e;
+      font-weight: 600;
+      text-decoration: none;
+      font-size: 0.92rem;
+    }
+    .btn-pill-action {
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #1e293b;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 6px;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+    }
+    .btn-pill-action:hover {
+      background: #f8fafc;
+      color: #0f172a;
+    }
+    .escalation-divider {
+      border-left: 1px solid #e2e8f0;
+    }
+    @media (max-width: 991.98px) {
+      .escalation-divider {
+        border-left: none;
+        border-top: 1px solid #e2e8f0;
+        padding-top: 20px;
+        margin-top: 16px;
+      }
+    }
+
+    .top-labeled-pill-wrap {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+    .top-pill-label {
+      font-size: 0.68rem;
+      font-weight: 600;
+      color: #545454;
+      line-height: 1;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+
+    #handling-page table thead th { font-size: 0.88rem; white-space: nowrap; }
+    #handling-page table tbody td { font-size: 0.92rem; white-space: nowrap; }
+
+    #handling-page table tbody td.tt-time-col {
+      font-size: 0.88rem;
+      white-space: nowrap !important;
+    }
+
+    .informed-to-cell,
+    .fault-15-cell {
+      display: inline-block;
+      max-width: 155px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      vertical-align: middle;
+    }
+
+    .action-btn-group {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+    .btn-icon-action {
+      width: 28px;
+      height: 28px;
+      padding: 0 !important;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 6px !important;
+      font-size: 0.75rem !important;
+      line-height: 1 !important;
+    }
+
+    @media (min-width: 768px) {
+      #handling-page .table-responsive {
+        overflow-x: visible;
+      }
+      #handling-page table {
+        width: 100%;
+        table-layout: fixed;
+      }
+      #handling-page table thead th {
+        font-size: 0.78rem;
+        padding: 8px 4px !important;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        line-height: 1.2;
+      }
+      #handling-page table thead th.eta-col-th,
+      #handling-page table tbody td.eta-col-td {
+        white-space: nowrap !important;
+      }
+      #handling-page table tbody td {
+        font-size: 0.8rem;
+        padding: 7px 4px !important;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      #handling-page table tbody td.tt-time-col {
+        font-size: 0.76rem;
+        line-height: 1.25;
+        white-space: nowrap !important;
+      }
+      #handling-page .eta-timer {
+        font-size: 0.78rem;
+        white-space: nowrap !important;
+      }
+      #handling-page .badge {
+        font-size: 0.72rem;
+        padding: 0.28em 0.42em;
+      }
+      .informed-to-cell,
+      .fault-15-cell {
+        max-width: 100%;
+        display: block;
+      }
+      .btn-icon-action {
+        width: 26px;
+        height: 26px;
+        font-size: 0.72rem !important;
+      }
+      .action-btn-group {
+        gap: 3px;
+      }
+    }
+
+    .btn-duration-log {
+      border: 1px solid #cbd5e1;
+      background-color: #ffffff;
+      color: #0f172a;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .btn-duration-log:hover {
+      background-color: #0f766e;
+      border-color: #0f766e;
+      color: #ffffff;
+    }
+    .status-log-item {
+      border: 1px solid #e2e8f0;
+      border-left: 4px solid #0d6efd;
+      border-radius: 8px;
+      padding: 9px 12px;
+      background-color: #f8fafc;
+      margin-bottom: 8px;
+    }
+    .status-log-item:last-child {
+      margin-bottom: 0;
+    }
+
+    html, body {
+      overflow-x: hidden;
+      max-width: 100%;
+    }
+
+    @media (max-width: 767.98px) {
+      .container.my-4 {
+        margin-top: 12px !important;
+        margin-bottom: 20px !important;
+        padding-left: 10px;
+        padding-right: 10px;
+      }
+
+      .navbar-brand {
+        font-size: 1rem;
+      }
+
+      .stat-card {
+        padding: 12px 8px;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+      }
+
+      .stat-card h5 {
+        font-size: 0.78rem;
+        margin-bottom: 4px;
+      }
+
+      .stat-card h3 {
+        font-size: 1.35rem;
+        margin-bottom: 0;
+      }
+
+      #handling-page .card-body .d-flex.flex-wrap.gap-2 {
+        width: 100%;
+      }
+
+      #handling-page .card-body .d-flex.flex-wrap.gap-2 .btn {
+        flex: 1 1 calc(50% - 6px);
+        font-size: 0.75rem;
+        padding: 6px 8px;
+        text-align: center;
+      }
+
+      .site-search-box {
+        padding: 14px 16px;
+      }
+
+      .site-search-input {
+        height: 46px;
+        font-size: 0.95rem;
+      }
+
+      .btn-teal-search {
+        height: 46px;
+        padding: 0 18px;
+        width: 100%;
+      }
+
+      .site-detail-panel {
+        padding: 16px;
+      }
+
+      .site-id-heading {
+        font-size: 1.3rem;
+      }
+
+      .site-meta-row {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 2px;
+        font-size: 0.85rem;
+      }
+
+      .site-meta-val {
+        text-align: left;
+        word-break: break-word;
+      }
+
+      .esc-row-card {
+        padding: 10px 12px;
+        gap: 10px;
+      }
+
+      #create-page .card-body {
+        padding: 14px;
+      }
+
+      #create-page .text-end.mt-4 {
+        display: flex;
+        flex-direction: column-reverse;
+        gap: 8px;
+        text-align: stretch !important;
+      }
+
+      #create-page .text-end.mt-4 .btn {
+        margin-right: 0 !important;
+        width: 100%;
+      }
+
+      .table-responsive {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+      }
+
+      #handling-page table th,
+      #handling-page table td {
+        font-size: 0.85rem;
+        padding: 8px 7px !important;
+        white-space: nowrap;
+      }
+
+      .eta-timer {
+        font-size: 0.85rem;
+        white-space: nowrap !important;
+      }
+
+      .btn-icon-action {
+        width: 30px;
+        height: 30px;
+        font-size: 0.78rem !important;
+      }
+
+      .modal-dialog {
+        margin: 10px;
+      }
+    }
+  
+    :root {
+      --extra-pulse-color: #f9a0a0;
+      --extra-pulse-speed: 1.7s;
+    }
+
+    @keyframes extraPulseGlow {
+      0% {
+        background-color: color-mix(in srgb, var(--extra-pulse-color) 14%, transparent);
+        border-color: color-mix(in srgb, var(--extra-pulse-color) 45%, transparent);
+        box-shadow: 0 0 0 0 color-mix(in srgb, var(--extra-pulse-color) 0%, transparent);
+      }
+      50% {
+        background-color: var(--extra-pulse-color);
+        border-color: color-mix(in srgb, var(--extra-pulse-color) 80%, #000000);
+        box-shadow: 0 0 14px color-mix(in srgb, var(--extra-pulse-color) 65%, transparent);
+      }
+      100% {
+        background-color: color-mix(in srgb, var(--extra-pulse-color) 14%, transparent);
+        border-color: color-mix(in srgb, var(--extra-pulse-color) 45%, transparent);
+        box-shadow: 0 0 0 0 color-mix(in srgb, var(--extra-pulse-color) 0%, transparent);
+      }
+    }
+    .extra-details-blink-box {
+      animation: extraPulseGlow var(--extra-pulse-speed, 2.4s) ease-in-out infinite;
+    }
+
+    .btn-gradient-import {
+      background-image: linear-gradient(to right, #0d1b70 0%, #1cbbb8 51%, #0d1b70 100%);
+      background-size: 200% auto;
+      color: white;
+      border: none;
+      transition: 0.5s;
+    }
+    .btn-gradient-import:hover {
+      background-position: right center;
+      color: white;
+    }
+
+    .btn-gradient-export-all {
+      background-image: linear-gradient(to right, #1D2B64 0%, #e97e9e 51%, #1D2B64 100%);
+      background-size: 200% auto;
+      color: white;
+      border: none;
+      transition: 0.5s;
+    }
+    .btn-gradient-export-all:hover {
+      background-position: right center;
+      color: white;
+    }
+
+    .btn-gradient-export-selected {
+      background-image: linear-gradient(to right, #094e61 0%, #478a57 51%, #134E5E 100%);
+      background-size: 200% auto;
+      color: white;
+      border: none;
+      transition: 0.5s;
+    }
+    .btn-gradient-export-selected:hover {
+      background-position: right center;
+      color: white;
+    }
+
+  
+    /* Information Button Hover Color */
+    .btn-site-overview-info {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      padding: 0;
+      border: none;
+      border-radius: 7px;
+      background-color: transparent;
+      background-image: linear-gradient(to right, #ff0202 0%, #fae34c 51%, #e01f1f 100%);
+      background-size: 200% auto;
+      color: #fff;
+      text-decoration: none;
+      cursor: pointer;
+      transition: 0.45s ease;
+      box-shadow: 0 2px 6px rgba(38, 160, 218, 0.35);
+      vertical-align: middle;
+      flex-shrink: 0;
+    }
+    .btn-site-overview-info:hover,
+    .btn-site-overview-info.active {
+      background-position: right center;
+      color: #fff;
+      text-decoration: none;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 10px rgba(38, 160, 218, 0.5);
+    }
+    .btn-site-overview-info:focus {
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(38, 160, 218, 0.35);
+    }
+    .site-info-icon-img {
+      width: 22px;
+      height: 22px;
+      object-fit: cover;
+      border-radius: 5px;
+      display: block;
+    }
+    .site-info-icon-svg {
+      width: 22px;
+      height: 22px;
+      display: block;
+    }
+
+    /* Region & Team Summary Panel (matches site-detail-panel style) */
+    .region-overview-panel {
+      background: #ffffff;
+      border-radius: 10px;
+      border: 1px solid #e3e8ee;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+      padding: 22px 24px;
+      margin-bottom: 20px;
+    }
+
+    /* Regional Site Distribution Hover Color */
+    .region-stat-card {
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 14px 16px;
+      background-color: #f8fafc;
+      background-size: 200% auto;
+      background-position: left center;
+      color: #ffffff;
+      height: 100%;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, background-position 0.5s ease, color 0.2s ease;
+    }
+    .region-stat-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 14px rgba(15, 23, 42, 0.14);
+      background-position: right center;
+      color: #ffffff;
+    }
+    .region-stat-card .region-stat-title,
+    .region-stat-card .region-stat-count,
+    .region-stat-card .region-stat-sub,
+    .region-stat-card:hover .region-stat-title,
+    .region-stat-card:hover .region-stat-count,
+    .region-stat-card:hover .region-stat-sub {
+      color: #ffffff !important;
+    }
+    .region-stat-title {
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: #ffffff;
+      margin-bottom: 4px;
+      transition: color 0.2s ease;
+    }
+    .region-stat-count {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: #ffffff;
+      line-height: 1.15;
+      transition: color 0.2s ease;
+    }
+    .region-stat-sub {
+      color: #ffffff;
+      transition: color 0.2s ease;
+    }
+    .region-border-east {
+      background-image: linear-gradient(to right, #0f1e77 0%, #26D0CE 51%, #0f1e77 100%);
+      border-color: transparent;
+      border-left: 4px solid #0f1e77;
+    }
+    .region-border-east:hover {
+      background-image: linear-gradient(to right, #0f1e77 0%, #26D0CE 51%, #0f1e77 100%);
+      border-color: transparent;
+      border-left: 4px solid #0f1e77;
+    }
+    .region-border-west {
+      background-image: linear-gradient(to right, #024367 0%, #85D8CE 51%, #024367 100%);
+      border-color: transparent;
+      border-left: 4px solid #024367;
+    }
+    .region-border-west:hover {
+      background-image: linear-gradient(to right, #024367 0%, #85D8CE 51%, #024367 100%);
+      border-color: transparent;
+      border-left: 4px solid #024367;
+    }
+    .region-border-central {
+      background-image: linear-gradient(to right, #3e8e19 0%, #a8e063 51%, #3e8e19 100%);
+      border-color: transparent;
+      border-left: 4px solid #3e8e19;
+    }
+    .region-border-central:hover {
+      background-image: linear-gradient(to right, #3e8e19 0%, #a8e063 51%, #3e8e19 100%);
+      border-color: transparent;
+      border-left: 4px solid #3e8e19;
+    }
+    .region-border-south {
+      background-image: linear-gradient(to right, #161321 0%, #5f5a7a 51%, #161321 100%);
+      border-color: transparent;
+      border-left: 4px solid #161321;
+    }
+    .region-border-south:hover {
+      background-image: linear-gradient(to right, #161321 0%, #5f5a7a 51%, #161321 100%);
+      border-color: transparent;
+      border-left: 4px solid #161321;
+    }
+
+    /* Total Teams Hover Color */
+    #totalTeamsCountBadge {
+      background-image: linear-gradient(to right, #0f5fa1 0%, #26D0CE 51%, #06699e 100%);
+      background-size: 200% auto;
+      background-position: left center;
+      color: #ffffff !important;
+      transition: 0.5s ease;
+      cursor: default;
+    }
+    #totalTeamsCountBadge:hover {
+      background-position: right center;
+      color: #ffffff !important;
+    }
+
+    /* 3-box aligned Team Information row */
+    .team-summary-row {
+      display: grid;
+      grid-template-columns: minmax(150px, 1.35fr) minmax(95px, 0.75fr) minmax(160px, 1.4fr);
+      align-items: center;
+      gap: 12px;
+      padding: 10px 14px;
+      border: 1px solid #e2e8f0;
+      border-left: 4px solid #26a0da;
+      border-radius: 8px;
+      background: #ffffff;
+      margin-bottom: 8px;
+    }
+    .team-summary-row:last-child {
+      margin-bottom: 0;
+    }
+    .team-box-col {
+      min-width: 0;
+      display: flex;
+      align-items: center;
+    }
+    .team-box-name {
+      justify-content: flex-start;
+      text-align: left;
+    }
+    .team-box-sites {
+      justify-content: center;
+      text-align: center;
+    }
+    .team-box-phones {
+      justify-content: flex-end;
+      text-align: right;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .team-summary-text {
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: #0f172a;
+      word-break: break-word;
+    }
+    .team-phone-copy-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+      background-color: #f8fafc;
+      color: #0f766e;
+      font-weight: 700;
+      font-size: 0.84rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .team-phone-copy-pill:hover {
+      background-color: #0f766e;
+      border-color: #0f766e;
+      color: #ffffff;
+    }
+    .team-phone-copy-pill.copied {
+      background-color: #16a34a;
+      border-color: #16a34a;
+      color: #ffffff;
+    }
+    .missing-region-box {
+      border: 1px solid #fed7aa;
+      border-left: 4px solid #ea580c;
+      background-color: #fff7ed;
+      border-radius: 8px;
+      padding: 14px 16px;
+      margin-top: 18px;
+    }
+    .missing-region-pill {
+      display: inline-block;
+      background: #ffffff;
+      border: 1px solid #fdba74;
+      color: #9a3412;
+      font-weight: 700;
+      font-size: 0.82rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin: 3px;
+    }
+    @media (max-width: 767.98px) {
+      .region-overview-panel {
+        padding: 15px 14px;
+      }
+      .region-stat-count {
+        font-size: 1.25rem;
+      }
+      .team-summary-row {
+        grid-template-columns: 1fr auto auto;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 10px;
+      }
+      .team-box-phones {
+        justify-content: flex-end;
+      }
+      .team-summary-text {
+        font-size: 0.86rem;
+      }
+    }
+
+  </style>
+  <meta name="theme-color" content="#212529">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="TT System">
+  <link rel="manifest" href="manifest.json">
+</head>
+<body>
+
+  <!-- Fullscreen Interactive Canvas for Search Site and Create TT pages -->
+  <canvas id="bgCanvas"></canvas>
+
+  <nav class="navbar navbar-expand-lg navbar-dark bg-dark fixed-top">
+    <div class="container-fluid">
+      <!-- Symbol Color Code: #FFA803 (Change #FFA803 below to update the symbol color later) -->
+      <a class="navbar-brand m-0" href="#"><i class="fa-solid fa-tower-cell me-2" style="color: #ffc403;"></i>IMAN-Co TG TT Management System</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <div class="d-none d-lg-block flex-grow-1"></div>
+        <span class="navbar-text text-light small fst-italic opacity-75 text-center my-2 my-lg-0">Develop by IQBAL</span>
+        <div class="flex-grow-1 d-flex justify-content-lg-end">
+          <ul class="navbar-nav flex-column flex-lg-row gap-1 gap-lg-2 mt-2 mt-lg-0">
+            <li class="nav-item">
+              <a class="nav-link active" id="nav-search" href="#" onclick="showPage('search-page')"><i class="fa-solid fa-magnifying-glass me-1"></i>Search Site</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" id="nav-create" href="#" onclick="showPage('create-page')"><i class="fa-solid fa-plus-circle me-1"></i>Create TT</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" id="nav-handling" href="#" onclick="showPage('handling-page')"><i class="fa-solid fa-list-check me-1"></i>TT Handling</a>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container-fluid px-2 px-md-3 my-4">
+
+    <!-- PAGE 1: SEARCH SITE PAGE -->
+    <div id="search-page">
+      <div class="row justify-content-center">
+        <div class="col-xl-11">
+          <!-- Search Card -->
+          <div class="site-search-box">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <div class="d-flex align-items-center gap-2">
+                <label for="searchSiteId" class="form-label fw-semibold mb-0" style="color:#1e293b;">Site ID</label>
+                <span class="badge bg-primary" id="totalSiteCount">Total 0 Sites</span>
+                <button type="button" id="btnSiteOverviewInfo" class="btn-site-overview-info" onclick="toggleSiteOverviewPanel()" aria-label="Site & Team Overview" title="">
+                  <svg viewBox="0 0 36 36" class="site-info-icon-svg" aria-hidden="true">
+      <rect x="2" y="2" width="32" height="32" rx="9" fill="rgba(255,255,255,0.18)" stroke="rgba(255,255,255,0.45)" stroke-width="1.5"/>
+      <circle cx="18" cy="11.5" r="2.3" fill="#ffffff"/>
+      <rect x="15.8" y="16" width="4.4" height="10" rx="2.2" fill="#ffffff"/>
+    </svg>
+                </button>
+              </div>
+            </div>
+            <div class="d-flex flex-column flex-sm-row gap-2 align-items-stretch">
+              <div class="site-search-input-wrap">
+                <input type="text" id="searchSiteId" class="form-control site-search-input text-uppercase"
+                  oninput="handleSiteInput(this.value)"
+                  onkeydown="if(event.key==='Enter'){event.preventDefault();searchSite();}"
+                  placeholder="ENTER SITE ID E.G. ZSK166...">
+              </div>
+              <button class="btn btn-teal-search" type="button" onclick="searchSite()">Search</button>
+            </div>
+
+            <!-- Clickable Site ID Match Strip when found in DB -->
+            <div id="siteMatchStrip" class="site-match-strip">
+              <div id="siteMatchCountText" class="site-match-count-label"></div>
+              <div id="siteMatchPillsList" class="site-match-pills-wrap"></div>
+            </div>
+
+            <div id="searchNotFound" class="search-alert-red">
+              <i class="fa-solid fa-circle-exclamation me-2"></i> <strong>Site ID Not Found!</strong> Please check the Site ID and try again.
+            </div>
+          </div>
+
+          <!-- Region & Team Information Panel (Revealed when clicking Info icon button) -->
+          <div id="regionOverviewPanel" class="region-overview-panel" style="display: none;">
+            <div class="d-flex justify-content-between align-items-center pb-3 mb-3 border-bottom">
+              <div>
+                <h4 class="fw-bold text-dark mb-0"><i class="fa-solid fa-chart-pie me-2 text-primary"></i>Site &amp; Team Overview</h4>
+                <div class="text-muted small" id="overviewTotalSubtitle"></div>
+              </div>
+              <button type="button" class="btn-close" onclick="hideSiteOverviewPanel()" aria-label="Close"></button>
+            </div>
+
+            <!-- 4 Regions Count -->
+            <div class="section-col-title">Regional Site Distribution (4 Regions)</div>
+            <div class="row row-cols-2 row-cols-md-4 g-2 g-md-3 mb-4" id="regionCountsGrid"></div>
+
+            <!-- Team Information -->
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+              <div class="section-col-title mb-0">Team Information</div>
+              <span class="badge bg-info text-dark" id="totalTeamsCountBadge"></span>
+            </div>
+            <div id="teamSummaryListContainer"></div>
+
+            <!-- Sites Without Region Name -->
+            <div id="missingRegionSection" style="display: none;"></div>
+          </div>
+
+          <!-- Site Data Result Panel (Revealed when clicking Site ID) -->
+          <div id="siteResultCard" class="site-detail-panel" style="display: none;">
+            <!-- Top Header Row -->
+            <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 pb-3 border-bottom">
+              <div>
+                <h2 id="resSiteId" class="site-id-heading" title="Click to toggle/focus Site ID" onclick="focusSiteIdHeader()"></h2>
+                <div class="site-submeta" id="resSubMeta"></div>
+              </div>
+              
+            <!-- Status Running - Tawal - STC (HTML) -->
+              <div class="d-flex flex-wrap align-items-end gap-2">
+                <div class="top-labeled-pill-wrap">
+                  <span class="top-pill-label">Mode</span>
+                  <span class="pill-status-running" id="resMode">Running</span>
+                </div>
+                <div class="top-labeled-pill-wrap">
+                  <span class="top-pill-label">Customer</span>
+                  <span class="pill-info-tag" id="resCustomerBadge"></span>
+                </div>
+                <div class="top-labeled-pill-wrap">
+                  <span class="top-pill-label">Project</span>
+                  <span class="pill-info-tag" id="resProjectBadge"></span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Main Two-Column Body -->
+            <div class="row mt-4">
+              <!-- Left Column: Site ID details below heading -->
+              <div class="col-lg-4 mb-3 mb-lg-0">
+                <div class="section-col-title">Site Information</div>
+                <div class="p-3 rounded-3 border bg-light-subtle">
+                  <div class="site-meta-row">
+                    <span class="site-meta-label">Site ID</span>
+                    <span class="site-meta-val text-primary" id="resInfoSiteId"></span>
+                  </div>
+                  <div class="site-meta-row">
+                    <span class="site-meta-label">Supplier</span>
+                    <span class="site-meta-val" id="resSupplier"></span>
+                  </div>
+                  <div class="site-meta-row">
+                    <span class="site-meta-label">Project</span>
+                    <span class="site-meta-val" id="resProject"></span>
+                  </div>
+                  <div class="site-meta-row">
+                    <span class="site-meta-label">District</span>
+                    <span class="site-meta-val" id="resDistrict"></span>
+                  </div>
+                  <div class="site-meta-row">
+                    <span class="site-meta-label">Region</span>
+                    <span class="site-meta-val" id="resRegion"></span>
+                  </div>
+                  <div class="site-meta-row">
+                    <span class="site-meta-label">Customer</span>
+                    <span class="site-meta-val" id="resCustomer"></span>
+                  </div>
+                  <div class="site-meta-row">
+                    <span class="site-meta-label">Lat / Long</span>
+                    <span class="site-meta-val" id="resCoordinates"></span>
+                  </div>
+                  <div class="site-meta-row">
+                    <span class="site-meta-label">Start / Stop Date</span>
+                    <span class="site-meta-val" id="resStartStopDate"></span>
+                  </div>
+                </div>
+
+                <div id="extraSiteInfoContainer" style="display: none;"></div>
+
+                <div class="mt-3 d-grid">
+                  <button class="btn btn-success" onclick="proceedToCreateTT()">
+                    <i class="fa-solid fa-ticket me-1"></i> Create TT for this Site
+                  </button>
+                </div>
+              </div>
+
+              <!-- Right Column: Team on site + Escalation (engineers) -->
+              <div class="col-lg-8 escalation-divider ps-lg-4">
+                <div class="row g-4">
+                  <div class="col-md-5">
+                    <div class="section-col-title">Team on site</div>
+                    <div id="teamOnSiteContainer"></div>
+                  </div>
+                  <div class="col-md-7">
+                    <div class="section-col-title">Escalation (engineers)</div>
+                    <div id="escalationContainer"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAGE 2: CREATE TT PAGE -->
+    <div id="create-page" style="display: none;">
+      <div class="row justify-content-center">
+        <div class="col-md-10">
+          <div class="card">
+            <div class="card-header bg-primary text-white">
+              <i class="fa-solid fa-pen-to-square me-2"></i>Create Trouble Ticket (TT)
+            </div>
+            <div class="card-body">
+              <form id="ttForm">
+                <div class="row g-3">
+                  <div class="col-md-4">
+                    <label class="form-label fw-bold">1. TT Number</label>
+                    <input type="text" id="ttNumber" class="form-control" required>
+                  </div>
+                  <div class="col-md-4">
+                    <label class="form-label fw-bold">2. Priority</label>
+                    <select id="ttPriority" class="form-select" required>
+                      <option value="Critical">Critical</option>
+                      <option value="Major">Major</option>
+                      <option value="Minor">Minor</option>
+                    </select>
+                  </div>
+                  <div class="col-md-4">
+                    <label class="form-label fw-bold">3. Site ID</label>
+                    <input type="text" id="ttSiteId" class="form-control text-uppercase" oninput="this.value = this.value.toUpperCase()" required>
+                  </div>
+
+                  <div class="col-md-4">
+                    <label class="form-label fw-bold">4. Fault / Alarm Name</label>
+                    <select id="ttFault" class="form-select" title="Select Fault / Alarm Name" onchange="toggleCustomFault(this.value)" required>
+                      <option value="site down" title="Site Down">Site Down</option>
+                      <option value="power fail" title="Power Fail">Power Fail</option>
+                     
+                      <option value="custom" title="Custom Alarm Name...">Custom Alarm Name...</option>
+                    </select>
+                    <input type="text" id="ttFaultCustom" class="form-control mt-2" placeholder="Enter custom fault/alarm name" style="display: none;">
+                  </div>
+                  <div class="col-md-4">
+                    <label class="form-label fw-bold">5. Informed To</label>
+                    <input type="text" id="ttInformedTo" class="form-control" placeholder="Technician Name" oninput="if(this.dataset.fullName && this.value !== this.dataset.fullName){delete this.dataset.fullName;}" required>
+                  </div>
+                  <div class="col-md-4">
+                    <label class="form-label fw-bold">6. Informed Via</label>
+                    <select id="ttInformedVia" class="form-select" required>
+                      <option value="Phone call">Phone call</option>
+                      <option value="WhatsApp">WhatsApp</option>
+                      <option value="SMS">SMS</option>
+                    </select>
+                  </div>
+
+                  <div class="col-md-6">
+                    <label class="form-label fw-bold">7. Informed Time </label>
+                    <div class="input-group">
+                      <input type="text" id="ttInformedTime" class="form-control" required>
+                      <button type="button" class="btn btn-outline-primary" onclick="setCurrentInformedTime()" title="Set current date & time">
+                        <i class="fa-solid fa-clock me-1"></i>Now
+                      </button>
+                    </div>
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label fw-bold">ETA (Estimated Time of Arrival)</label>
+                    <select id="ttEta" class="form-select" onchange="toggleCustomEta(this.value, 'ttEtaCustomContainer')">
+                      <option value="none">No ETA</option>
+                      <option value="20">20 Minutes </option>
+                      <option value="30">30 Minutes </option>
+                      <option value="40">40 Minutes </option>
+                      <option value="50">50 Minutes </option>
+                      <option value="60">1 Hour </option>
+                      <option value="80">1 Hour 20 Minutes </option>
+                      <option value="120">2 Hours </option>
+                      <option value="custom">Custom ETA (Minutes)</option>
+                    </select>
+                    <div id="ttEtaCustomContainer" class="mt-2" style="display: none;">
+                      <input type="number" id="ttEtaCustom" class="form-control" placeholder="Enter ETA in minutes (e.g. 75)" min="1">
+                    </div>
+                  </div>
+
+                  <div class="col-md-6">
+                    <label class="form-label fw-bold">8. Status</label>
+                    <select id="ttStatus" class="form-select" onchange="onStatusChange(this.value)" required>
+                      <option value="Informed">Informed</option>
+                      <option value="On the way">On the way</option>
+                      <option value="Arrived">Arrived</option>
+                      <option value="Working">Working</option>
+                      <option value="Escalate">Escalate</option>
+                      <option value="Access Issue">Access Issue</option>
+                      <option value="Resolved">Resolved</option>
+                      <option value="Closed">Closed</option>
+                    </select>
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label fw-bold">9. Escalated Up To</label>
+                    <select id="ttEscalated" class="form-select" required>
+                      <option value="not escalated">not escalated</option>
+                      <option value="1st escalated">1st escalated</option>
+                      <option value="2nd escalated">2nd escalated</option>
+                      <option value="3rd escalated">3rd escalated</option>
+                    </select>
+                  </div>
+
+                  <div class="col-md-6">
+                    <label class="form-label fw-bold">10. Arrived Time (on site)</label>
+                    <div class="input-group">
+                      <input type="text" id="ttArrivedTime" class="form-control" placeholder="Auto set on status selection or edit">
+                      <button type="button" class="btn btn-outline-primary" onclick="setCurrentTimeToField('ttArrivedTime')" title="Set current date & time">
+                        <i class="fa-solid fa-clock me-1"></i>Now
+                      </button>
+                    </div>
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label fw-bold">11. Resolved Time</label>
+                    <div class="input-group">
+                      <input type="text" id="ttResolvedTime" class="form-control" placeholder="Auto set on status selection or edit">
+                      <button type="button" class="btn btn-outline-primary" onclick="setCurrentTimeToField('ttResolvedTime')" title="Set current date & time">
+                        <i class="fa-solid fa-clock me-1"></i>Now
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="col-md-12">
+                    <label class="form-label fw-bold">12. Remarks</label>
+                    <textarea id="ttRemarks" class="form-control" rows="3" placeholder="Enter notes / feedback..."></textarea>
+                  </div>
+
+                  <div class="col-md-12 text-end mt-4">
+                    <button type="button" class="btn btn-secondary me-2" onclick="clearTTForm()"><i class="fa-solid fa-eraser me-1"></i> Clear TT</button>
+                    <button type="button" class="btn btn-primary" onclick="saveTT()"><i class="fa-solid fa-floppy-disk me-1"></i> Save TT</button>
+                  </div>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAGE 3: TT HANDLING PAGE -->
+    <div id="handling-page" style="display: none;">
+      <!-- Summary Dashboard Header -->
+      <div class="row row-cols-2 row-cols-sm-3 row-cols-lg-6 g-2 g-md-3 mb-4 text-center">
+        <div class="col"><div class="stat-card stat-card-total" title="Total TTs"><h5>Total TTs</h5><h3 id="statTotal">0</h3></div></div>
+        <div class="col"><div class="stat-card stat-card-open" title="Open TTs"><h5>Open</h5><h3 id="statOpen">0</h3></div></div>
+        <div class="col"><div class="stat-card stat-card-running" title="Running TTs"><h5>Running</h5><h3 id="statRunning">0</h3></div></div>
+        <div class="col"><div class="stat-card stat-card-resolved" title="Resolved TTs"><h5>Resolved</h5><h3 id="statResolved">0</h3></div></div>
+        <div class="col"><div class="stat-card stat-card-closed" title="Closed TTs"><h5>Closed</h5><h3 id="statClosed">0</h3></div></div>
+        <div class="col"><div class="stat-card stat-card-expired" title="Expired (ETA)"><h5>Expired (ETA)</h5><h3 id="statExpired">0</h3></div></div>
+      </div>
+
+      <!-- Excel Export/Import Action Bar -->
+      <div class="card mb-3">
+        <div class="card-body py-2 d-flex flex-wrap justify-content-between align-items-center gap-2">
+          <div class="fw-bold text-secondary">
+            <i class="fa-solid fa-file-excel text-success me-1"></i> Excel Management Tools:
+          </div>
+          <div class="d-flex flex-wrap gap-2">
+            <!-- Hidden File Input for Excel/CSV Import -->
+            <input type="file" id="excelFileInput" accept=".xlsx, .xls, .csv" style="display: none;" onchange="handleExcelImport(event)">
+            
+            <button type="button" class="btn btn-sm btn-gradient-import" onclick="triggerImportExcel()">
+              <i class="fa-solid fa-file-import me-1"></i> Import Excel
+            </button>
+            <button type="button" class="btn btn-sm btn-gradient-export-all" onclick="exportAllTickets('All_Tickets')">
+              <i class="fa-solid fa-file-export me-1"></i> Export All
+            </button>
+            <button type="button" class="btn btn-sm btn-gradient-export-selected" onclick="exportSelectedAll('Selected_Tickets')">
+              <i class="fa-solid fa-download me-1"></i> Export Selected
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TT Table -->
+      <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <span class="fw-bold"><i class="fa-solid fa-table-list me-2"></i>Active Trouble Tickets</span>
+          <div class="d-flex align-items-center gap-2">
+            <button type="button" class="btn btn-sm btn-outline-primary" onclick="renderTTTable()"><i class="fa-solid fa-arrows-rotate me-1"></i> Refresh</button>
+            <button type="button" class="btn btn-sm btn-danger" onclick="deleteSelectedTTs()">Delete</button>
+          </div>
+        </div>
+        <div class="card-body p-0">
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+              <colgroup>
+                <col style="width: 2.5%;">
+                <col style="width: 6.5%;">
+                <col style="width: 7.5%;">
+                <col style="width: 6.5%;">
+                <col style="width: 8%;">
+                <col style="width: 14.5%;">
+                <col style="width: 8%;">
+                <col style="width: 8.5%;">
+                <col style="width: 7%;">
+                <col style="width: 10.5%;">
+                <col style="width: 7%;">
+                <col style="width: 7%;">
+                <col style="width: 7.1%;">
+              </colgroup>
+              <thead class="table-light">
+                <tr>
+                  <th class="text-center"><input type="checkbox" id="selectAllTTs" onclick="toggleSelectAll(this)" title="Select All"></th>
+                  <th title="TT Number">TT No.</th>
+                  <th title="Site ID">Site ID</th>
+                  <th title="Priority">Priority</th>
+                  <th title="Fault / Alarm Name">Fault</th>
+                  <th title="Informed To">Informed To</th>
+                  <th title="Status">Status</th>
+                  <th title="Escalated Up">Escalated Up</th>
+                  <th class="eta-col-th" title="ETA">ETA</th>
+                  <th title="Informed Time">Informed Time</th>
+                  <th title="Arrived Time">Arrived</th>
+                  <th title="Resolved Time">Resolved</th>
+                  <th class="text-center" title="Actions">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="ttTableBody">
+                <!-- TT rows rendered dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- EDIT TT MODAL -->
+  <div class="modal fade" id="editModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title d-flex align-items-center">
+            <i class="fa-solid fa-pen-to-square me-2"></i>Update Trouble Ticket
+            <span id="editModalSiteIdHeader" class="ms-2 badge bg-success" style="font-size: 0.95rem; display: none;"></span>
+          </h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" id="editTtIndex">
+          <div class="row g-3">
+            <div class="col-md-4">
+              <label class="form-label fw-bold">TT Number</label>
+              <input type="text" id="editTtNumber" class="form-control">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-bold">Priority</label>
+              <select id="editPriority" class="form-select">
+                <option value="Critical">Critical</option>
+                <option value="Major">Major</option>
+                <option value="Minor">Minor</option>
+              </select>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-bold">Site ID</label>
+              <input type="text" id="editSiteId" class="form-control text-uppercase" oninput="this.value = this.value.toUpperCase()">
+            </div>
+
+            <div class="col-md-4">
+              <label class="form-label fw-bold">Fault / Alarm Name</label>
+              <select id="editFault" class="form-select" onchange="toggleEditCustomFault(this.value)">
+                <option value="site down">Site Down</option>
+                <option value="power fail">Power Fail</option>
+                <option value="custom">Custom Alarm Name...</option>
+              </select>
+              <input type="text" id="editFaultCustom" class="form-control mt-2" placeholder="Enter custom fault/alarm name" style="display: none;">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-bold">Informed To</label>
+              <input type="text" id="editInformedTo" class="form-control" placeholder="Technician Name" oninput="if(this.dataset.fullName && this.value !== this.dataset.fullName){delete this.dataset.fullName;}">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-bold">Informed Via</label>
+              <select id="editInformedVia" class="form-select">
+                <option value="Phone call">Phone call</option>
+                <option value="WhatsApp">WhatsApp</option>
+                <option value="SMS">SMS</option>
+              </select>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label fw-bold">Informed Time</label>
+              <div class="input-group">
+                <input type="text" id="editInformedTime" class="form-control">
+                <button type="button" class="btn btn-outline-primary" onclick="setCurrentTimeToField('editInformedTime')" title="Set current date & time">
+                  <i class="fa-solid fa-clock me-1"></i>Now
+                </button>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-bold">ETA Update</label>
+              <select id="editEta" class="form-select" onchange="toggleCustomEta(this.value, 'editEtaCustomContainer')">
+                <option value="keep">Keep Current ETA</option>
+                <option value="none">No ETA</option>
+                <option value="20">20 Minutes </option>
+                <option value="30">30 Minutes </option>
+                <option value="40">40 Minutes </option>
+                <option value="50">50 Minutes </option>
+                <option value="60">1 Hour </option>
+                <option value="80">1 Hour 20 Minutes </option>
+                <option value="120">2 Hours </option>
+                <option value="custom">Custom ETA (Minutes)</option>
+              </select>
+              <div id="editEtaCustomContainer" class="mt-2" style="display: none;">
+                <input type="number" id="editEtaCustom" class="form-control" placeholder="Enter ETA in minutes (e.g. 75)" min="1">
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label fw-bold">Status</label>
+              <select id="editStatus" class="form-select" onchange="onEditStatusChange(this.value)">
+                <option value="Informed">Informed</option>
+                <option value="On the way">On the way</option>
+                <option value="Arrived">Arrived</option>
+                <option value="Working">Working</option>
+                <option value="Escalate">Escalate</option>
+                <option value="Access Issue">Access Issue</option>
+                <option value="Resolved">Resolved</option>
+                <option value="Closed">Closed</option>
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-bold">Escalated Up To</label>
+              <select id="editEscalated" class="form-select">
+                <option value="not escalated">not escalated</option>
+                <option value="1st escalated">1st escalated</option>
+                <option value="2nd escalated">2nd escalated</option>
+                <option value="3rd escalated">3rd escalated</option>
+              </select>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label fw-bold">Arrived Time (on site)</label>
+              <div class="input-group">
+                <input type="text" id="editArrivedTime" class="form-control">
+                <button type="button" class="btn btn-outline-primary" onclick="setCurrentTimeToField('editArrivedTime')" title="Set current date & time">
+                  <i class="fa-solid fa-clock me-1"></i>Now
+                </button>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-bold">Resolved Time</label>
+              <div class="input-group">
+                <input type="text" id="editResolvedTime" class="form-control">
+                <button type="button" class="btn btn-outline-primary" onclick="setCurrentTimeToField('editResolvedTime')" title="Set current date & time">
+                  <i class="fa-solid fa-clock me-1"></i>Now
+                </button>
+              </div>
+            </div>
+
+            <div class="col-md-12">
+              <label class="form-label fw-bold">Remarks</label>
+              <textarea id="editRemarks" class="form-control" rows="3"></textarea>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="button" class="btn btn-primary" onclick="saveTTEdit()"><i class="fa-solid fa-save me-1"></i> Save Changes</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- VIEW REMARKS POPUP MODAL -->
+  <div class="modal fade" id="remarksModal" tabindex="-1">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div id="remarksModalHeader" class="modal-header text-white" style="background-color: rgb(29, 139, 151); color: #ffffff;">
+          <h5 class="modal-title"><i class="fa-solid fa-comment-dots me-2"></i>Ticket Remarks</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" id="remarksTtIndex">
+          <div class="mb-2 d-flex align-items-center flex-wrap gap-2">
+            <label class="form-label fw-bold mb-0">TT Number:</label>
+            <span id="remarksTtNumber" class="badge bg-secondary fs-6"></span>
+            <label class="form-label fw-bold mb-0 ms-sm-2">Site ID:</label>
+            <span id="remarksSiteId" class="badge bg-success fs-6"></span>
+          </div>
+          <!-- TT Duration mobile-friendly box (Yellow) -->
+          <div class="mb-3 d-flex align-items-center flex-wrap gap-2">
+            <span id="remarksTtDuration" class="badge bg-warning text-dark fs-6 text-wrap text-start py-2 px-3" style="display: none;"></span>
+            <button type="button" id="remarksDurationLogBtn" class="btn-duration-log" style="display: inline-flex;" onclick="toggleStatusTimelinePopup()" title="Status & Duration Timeline">
+              <i class="fa-solid fa-clock-rotate-left"></i>
+              <span>Timeline</span>
+            </button>
+          </div>
+
+          <!-- Status & Duration Timeline Popup Box -->
+          <div id="statusTimelinePopupBox" class="card border mb-3" style="display: none; background-color: #ffffff;">
+            <div class="card-header py-2 d-flex justify-content-between align-items-center bg-light">
+              <span class="small fw-bold text-dark">
+                <i class="fa-solid fa-timeline me-1 text-primary"></i>Status &amp; Duration Log
+              </span>
+              <button type="button" class="btn-close" style="font-size: 0.65rem;" onclick="hideStatusTimelinePopup()" aria-label="Close timeline"></button>
+            </div>
+            <div class="card-body p-2" id="statusTimelineList" style="max-height: 240px; overflow-y: auto;"></div>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label fw-bold">Remarks Content:</label>
+            <textarea id="remarksContentText" class="form-control" rows="4"></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+          <button type="button" class="btn btn-primary" onclick="saveRemarksPopUp()"><i class="fa-solid fa-save me-1"></i> Update Remarks</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+  <!-- Data file containing site database matrixData -->
+  <script src="matrix-data.js"></script>
+  <script>
+    // ----------------------------------------------------
+    // DYNAMIC PURPLE INTERACTIVE MESH GRADIENT CANVAS
+    // ----------------------------------------------------
+    (function() {
+      const canvas = document.getElementById('bgCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      
+      let width = canvas.width = window.innerWidth;
+      let height = canvas.height = window.innerHeight;
+
+      let mouse = {
+        x: width / 2,
+        y: height / 2,
+        targetX: width / 2,
+        targetY: height / 2
+      };
+
+      window.addEventListener('resize', () => {
+        width = canvas.width = window.innerWidth;
+        height = canvas.height = window.innerHeight;
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        mouse.targetX = e.clientX;
+        mouse.targetY = e.clientY;
+      });
+
+      window.addEventListener('touchmove', (e) => {
+        if(e.touches.length > 0) {
+          mouse.targetX = e.touches[0].clientX;
+          mouse.targetY = e.touches[0].clientY;
+        }
+      });
+
+      let time = 0;
+
+      function render() {
+        mouse.x += (mouse.targetX - mouse.x) * 0.05;
+        mouse.y += (mouse.targetY - mouse.y) * 0.05;
+
+        time += 0.015;
+
+        ctx.fillStyle = '#06030c';
+        ctx.fillRect(0, 0, width, height);
+
+        const rad1 = Math.max(width, height) * 0.6;
+        const grad1 = ctx.createRadialGradient(
+          mouse.x, mouse.y, 10,
+          mouse.x, mouse.y, rad1
+        );
+        grad1.addColorStop(0, 'rgba(124, 58, 237, 0.45)');
+        grad1.addColorStop(0.4, 'rgba(88, 28, 135, 0.25)');
+        grad1.addColorStop(1, 'rgba(6, 3, 12, 0)');
+
+        ctx.fillStyle = grad1;
+        ctx.fillRect(0, 0, width, height);
+
+        const spot2X = width * 0.75 + Math.sin(time) * 120;
+        const spot2Y = height * 0.3 + Math.cos(time * 0.8) * 100;
+        const rad2 = Math.max(width, height) * 0.5;
+        const grad2 = ctx.createRadialGradient(
+          spot2X, spot2Y, 20,
+          spot2X, spot2Y, rad2
+        );
+        grad2.addColorStop(0, 'rgba(147, 51, 234, 0.35)');
+        grad2.addColorStop(0.5, 'rgba(76, 29, 149, 0.15)');
+        grad2.addColorStop(1, 'rgba(6, 3, 12, 0)');
+
+        ctx.fillStyle = grad2;
+        ctx.fillRect(0, 0, width, height);
+
+        const spot3X = width * 0.2 + Math.cos(time * 0.7) * 150;
+        const spot3Y = height * 0.75 + Math.sin(time * 0.9) * 120;
+        const rad3 = Math.max(width, height) * 0.55;
+        const grad3 = ctx.createRadialGradient(
+          spot3X, spot3Y, 20,
+          spot3X, spot3Y, rad3
+        );
+        grad3.addColorStop(0, 'rgba(168, 85, 247, 0.25)');
+        grad3.addColorStop(0.5, 'rgba(107, 33, 168, 0.1)');
+        grad3.addColorStop(1, 'rgba(6, 3, 12, 0)');
+
+        ctx.fillStyle = grad3;
+        ctx.fillRect(0, 0, width, height);
+
+        requestAnimationFrame(render);
+      }
+
+      render();
+    })();
+
+    // 馃煝 [TECHNICIAN WHATSAPP AUTO MESSAGE TEMPLATE]
+    const TECHNICIAN_WA_TEMPLATE = `Salam {technicianName} Vhai,
+
+*Site ID: {siteId}*
+District: {district} 
+Region: {region}
+
+*Site Down*
+
+Please share us actual ETA.`;
+
+    // 馃煝 [TECHNICIAN WHATSAPP URL GENERATOR FUNCTION]
+    function getTechnicianWaUrl(phoneStr, siteObj, techName) {
+      const waNum = formatPhoneForWa(phoneStr);
+      if (!waNum) return '';
+
+      const siteId = String(siteObj['Site ID'] || '').trim();
+      const district = String(siteObj['District'] || 'N/A').trim();
+      const region = String(siteObj['Region'] || 'N/A').trim();
+      const customer = String(siteObj['Customer'] || 'N/A').trim();
+      const project = String(siteObj['Project'] || 'N/A').trim();
+      const name = String(techName || 'Technician').trim();
+
+      const messageText = TECHNICIAN_WA_TEMPLATE
+        .replace(/\{siteId\}/g, siteId)
+        .replace(/\{technicianName\}/g, name)
+        .replace(/\{district\}/g, district)
+        .replace(/\{region\}/g, region)
+        .replace(/\{customer\}/g, customer)
+        .replace(/\{project\}/g, project);
+
+      return `https://wa.me/${waNum}?text=${encodeURIComponent(messageText)}`;
+    }
+
+
+    // ----------------------------------------------------
+    // REGION & TEAM OVERVIEW PANEL LOGIC
+    // ----------------------------------------------------
+    function normalizeRegionName(rawRegion) {
+      if (rawRegion === undefined || rawRegion === null) return '';
+      const cleaned = String(rawRegion).trim();
+      if (!cleaned || cleaned === '✦' || cleaned.toLowerCase() === 'blank' || cleaned.toLowerCase() === 'n/a' || cleaned === '-') {
+        return '';
+      }
+      const lower = cleaned.toLowerCase();
+      if (lower === 'east') return 'East';
+      if (lower === 'west') return 'West';
+      if (lower === 'central') return 'Central';
+      if (lower === 'south') return 'South';
+      return cleaned;
+    }
+
+    function isExcludedSiteId(siteIdVal) {
+      const s = String(siteIdVal || '').trim().toLowerCase();
+      return s === 'new three';
+    }
+
+    function copyTeamPhoneSilent(phoneText, btnEl) {
+      const cleanPhone = String(phoneText || '').trim();
+      if (!cleanPhone) return;
+
+      const onSuccess = () => {
+        if (btnEl) {
+          const prevHtml = btnEl.innerHTML;
+          btnEl.classList.add('copied');
+          btnEl.innerHTML = '<i class="fa-solid fa-check"></i><span>Copied</span>';
+          setTimeout(() => {
+            btnEl.classList.remove('copied');
+            btnEl.innerHTML = prevHtml;
+          }, 1400);
+        }
+      };
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(cleanPhone).then(onSuccess).catch(() => {
+          fallbackCopyText(cleanPhone);
+          onSuccess();
+        });
+      } else {
+        fallbackCopyText(cleanPhone);
+        onSuccess();
+      }
+    }
+
+    function fallbackCopyText(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    function computeMatrixOverview() {
+      const regionOrder = ['East', 'West', 'Central', 'South'];
+      const regionCounts = { East: 0, West: 0, Central: 0, South: 0 };
+      const teamsMap = new Map();
+      const missingRegionSites = [];
+      let validSitesTotal = 0;
+
+      (database || []).forEach(site => {
+        if (!site || typeof site !== 'object') return;
+        const siteIdStr = String(site['Site ID'] ?? '').trim();
+        if (!siteIdStr || isExcludedSiteId(siteIdStr)) return;
+
+        validSitesTotal++;
+
+        const normReg = normalizeRegionName(site['Region']);
+        if (normReg && Object.prototype.hasOwnProperty.call(regionCounts, normReg)) {
+          regionCounts[normReg]++;
+        } else {
+          missingRegionSites.push(siteIdStr);
+        }
+
+        const rawTeamName = String(site['Team Name'] ?? '').trim();
+        const teamKey = rawTeamName && rawTeamName !== '✦' ? rawTeamName : 'Unassigned Team';
+        const rawPhone = site['Team Phone Number'];
+        const phoneStr = (rawPhone !== undefined && rawPhone !== null && String(rawPhone).trim() !== '' && String(rawPhone).trim() !== '✦')
+          ? String(rawPhone).trim()
+          : '';
+
+        if (!teamsMap.has(teamKey)) {
+          teamsMap.set(teamKey, {
+            name: teamKey,
+            siteCount: 0,
+            phones: []
+          });
+        }
+        const entry = teamsMap.get(teamKey);
+        entry.siteCount++;
+        if (phoneStr && !entry.phones.includes(phoneStr)) {
+          entry.phones.push(phoneStr);
+        }
+      });
+
+      const teamsList = Array.from(teamsMap.values()).sort((a, b) => {
+        if (a.name === 'Unassigned Team') return 1;
+        if (b.name === 'Unassigned Team') return -1;
+        if (b.siteCount !== a.siteCount) return b.siteCount - a.siteCount;
+        return a.name.localeCompare(b.name);
+      });
+
+      const namedTeamsCount = teamsList.filter(t => t.name !== 'Unassigned Team').length;
+
+      return {
+        validSitesTotal,
+        regionOrder,
+        regionCounts,
+        teamsList,
+        namedTeamsCount,
+        missingRegionSites
+      };
+    }
+
+    function renderSiteOverviewPanel() {
+      const stats = computeMatrixOverview();
+
+      const subEl = document.getElementById('overviewTotalSubtitle');
+      if (subEl) {
+        subEl.textContent = `Total Counted Sites: ${stats.validSitesTotal}`;
+      }
+
+      const gridEl = document.getElementById('regionCountsGrid');
+      if (gridEl) {
+        const borderClassMap = {
+          East: 'region-border-east',
+          West: 'region-border-west',
+          Central: 'region-border-central',
+          South: 'region-border-south'
+        };
+        gridEl.innerHTML = stats.regionOrder.map(reg => {
+          const cnt = stats.regionCounts[reg] || 0;
+          return `
+            <div class="col">
+              <div class="region-stat-card ${borderClassMap[reg] || ''}">
+                <div class="region-stat-title">${escapeHtmlAttr(reg)}</div>
+                <div class="region-stat-count">${cnt}</div>
+                <div class="text-muted small region-stat-sub">Sites</div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      const teamBadgeEl = document.getElementById('totalTeamsCountBadge');
+      if (teamBadgeEl) {
+        teamBadgeEl.textContent = `Total Teams: ${stats.namedTeamsCount}`;
+      }
+
+      const teamListEl = document.getElementById('teamSummaryListContainer');
+      if (teamListEl) {
+        if (stats.teamsList.length === 0) {
+          teamListEl.innerHTML = '<div class="text-muted small">No team records found.</div>';
+        } else {
+          teamListEl.innerHTML = stats.teamsList.map(t => {
+            const siteLabel = `${t.siteCount} site${t.siteCount === 1 ? '' : 's'}`;
+            const phoneDisplay = t.phones.length > 0 ? t.phones.join(' / ') : 'No Phone';
+            const copyBtnHtml = t.phones.length > 0
+              ? t.phones.map(ph => `
+                  <button type="button" class="team-phone-copy-pill" onclick="copyTeamPhoneSilent('${escapeHtmlAttr(ph)}', this)" title="Click to copy">
+                    <i class="fa-regular fa-copy"></i>
+                    <span>${escapeHtmlAttr(ph)}</span>
+                  </button>
+                `).join('')
+              : `<span class="text-muted small fst-italic">${escapeHtmlAttr(phoneDisplay)}</span>`;
+
+            return `
+              <div class="team-summary-row">
+                <div class="team-box-col team-box-name">
+                  <span class="team-summary-text">${escapeHtmlAttr(t.name)}</span>
+                </div>
+                <div class="team-box-col team-box-sites">
+                  <span class="team-summary-text">${escapeHtmlAttr(siteLabel)}</span>
+                </div>
+                <div class="team-box-col team-box-phones">
+                  ${copyBtnHtml}
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+      }
+
+      const missingSecEl = document.getElementById('missingRegionSection');
+      if (missingSecEl) {
+        if (stats.missingRegionSites.length > 0) {
+          const pillsHtml = stats.missingRegionSites
+            .map(sid => `<span class="missing-region-pill">${escapeHtmlAttr(sid)}</span>`)
+            .join('');
+          missingSecEl.innerHTML = `
+            <div class="missing-region-box">
+              <div class="fw-bold text-dark mb-2">
+                <i class="fa-solid fa-triangle-exclamation text-warning me-1"></i>
+                Without Region Name (${stats.missingRegionSites.length} Site${stats.missingRegionSites.length === 1 ? '' : 's'})
+              </div>
+              <div>${pillsHtml}</div>
+            </div>
+          `;
+          missingSecEl.style.display = 'block';
+        } else {
+          missingSecEl.innerHTML = `
+            <div class="missing-region-box mt-3" style="border-left-color: #16a34a; border-color: #bbf7d0; background-color: #f0fdf4;">
+              <div class="fw-bold text-success small mb-0">
+                <i class="fa-solid fa-circle-check me-1"></i>
+                Without Region Name: 0 Sites
+              </div>
+            </div>
+          `;
+          missingSecEl.style.display = 'block';
+        }
+      }
+    }
+
+    function hideSiteOverviewPanel() {
+      const panel = document.getElementById('regionOverviewPanel');
+      const btn = document.getElementById('btnSiteOverviewInfo');
+      if (panel) panel.style.display = 'none';
+      if (btn) btn.classList.remove('active');
+    }
+
+    function toggleSiteOverviewPanel() {
+      const panel = document.getElementById('regionOverviewPanel');
+      const btn = document.getElementById('btnSiteOverviewInfo');
+      if (!panel) return;
+
+      const isVisible = panel.style.display !== 'none';
+      if (isVisible) {
+        hideSiteOverviewPanel();
+      } else {
+        const siteResultCard = document.getElementById('siteResultCard');
+        if (siteResultCard) siteResultCard.style.display = 'none';
+        renderSiteOverviewPanel();
+        panel.style.display = 'block';
+        if (btn) btn.classList.add('active');
+        panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    }
+
+    // Load database from matrix-data.js
+    let database = (typeof matrixData !== 'undefined' && Array.isArray(matrixData)) ? matrixData : [];
+
+    let ttList = JSON.parse(localStorage.getItem('ttList')) || [];
+
+    function limitChars(val, maxLen) {
+      if (val === undefined || val === null) return '';
+      const str = String(val).trim();
+      return str.slice(0, maxLen);
+    }
+
+    function limitInformedTo20(val) {
+      return limitChars(val, 20);
+    }
+
+    function limitFault15(val) {
+      return limitChars(val, 15);
+    }
+
+    function escapeHtmlAttr(val) {
+      if (val === undefined || val === null) return '';
+      return String(val)
+        .replace(/&/g, '&amp;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    function getFullInformedToName(tt) {
+      if (!tt) return '';
+      if (tt.informedFullName && String(tt.informedFullName).trim() !== '') {
+        return String(tt.informedFullName).trim();
+      }
+      return String(tt.informedTo || '').trim();
+    }
+
+    function getDisplayInformedToName(tt) {
+      if (!tt) return '';
+      return limitInformedTo20(getFullInformedToName(tt));
+    }
+
+    function getFullFaultName(tt) {
+      if (!tt) return '';
+      if (tt.faultFullName && String(tt.faultFullName).trim() !== '') {
+        return String(tt.faultFullName).trim();
+      }
+      return String(tt.fault || '').trim();
+    }
+
+    function getDisplayFaultName(tt) {
+      if (!tt) return '';
+      return limitFault15(getFullFaultName(tt));
+    }
+
+    function getNextSerialTicketNumber() {
+      let maxNum = 0;
+      ttList.forEach(item => {
+        if (!item || !item.ttNumber) return;
+        const raw = String(item.ttNumber).trim();
+        const match = raw.match(/^#?0*(\d+)$/);
+        if (match) {
+          const parsed = parseInt(match[1], 10);
+          if (!isNaN(parsed) && parsed > maxNum) {
+            maxNum = parsed;
+          }
+        }
+      });
+      const nextNum = maxNum + 1;
+      return '#' + String(nextNum).padStart(3, '0');
+    }
+
+    function updateSiteCount() {
+      const countEl = document.getElementById('totalSiteCount');
+      if (countEl) {
+        const count = database.filter(site => site && String(site['Site ID'] || '').trim()).length;
+        countEl.textContent = `Total ${count} Sites`;
+      }
+    }
+
+    function toggleCustomFault(val) {
+      const customInput = document.getElementById('ttFaultCustom');
+      if (val === 'custom') {
+        customInput.style.display = 'block';
+        customInput.focus();
+      } else {
+        customInput.style.display = 'none';
+        customInput.value = '';
+      }
+    }
+
+    function toggleEditCustomFault(val) {
+      const customInput = document.getElementById('editFaultCustom');
+      if (val === 'custom') {
+        customInput.style.display = 'block';
+        customInput.focus();
+      } else {
+        customInput.style.display = 'none';
+        customInput.value = '';
+      }
+    }
+
+    function toggleCustomEta(val, containerId) {
+      const container = document.getElementById(containerId);
+      if (val === 'custom') {
+        container.style.display = 'block';
+      } else {
+        container.style.display = 'none';
+      }
+    }
+
+    function showPage(pageId) {
+      document.getElementById('search-page').style.display = 'none';
+      document.getElementById('create-page').style.display = 'none';
+      document.getElementById('handling-page').style.display = 'none';
+
+      const bgCanvas = document.getElementById('bgCanvas');
+
+      const navCollapseEl = document.getElementById('navbarNav');
+      if (navCollapseEl && navCollapseEl.classList.contains('show')) {
+        const bsCollapse = bootstrap.Collapse.getInstance(navCollapseEl) || new bootstrap.Collapse(navCollapseEl, { toggle: false });
+        bsCollapse.hide();
+      }
+
+      document.getElementById('nav-search').classList.remove('active');
+      document.getElementById('nav-create').classList.remove('active');
+      document.getElementById('nav-handling').classList.remove('active');
+
+      document.getElementById(pageId).style.display = 'block';
+
+      if (pageId === 'search-page' || pageId === 'create-page') {
+        if (bgCanvas) bgCanvas.style.display = 'block';
+        document.body.style.backgroundColor = '#06030c';
+      } else {
+        if (bgCanvas) bgCanvas.style.display = 'none';
+        document.body.style.backgroundColor = '#eee8e8';
+      }
+
+      if(pageId === 'search-page') document.getElementById('nav-search').classList.add('active');
+      if(pageId === 'create-page') {
+        document.getElementById('nav-create').classList.add('active');
+        document.getElementById('ttNumber').value = getNextSerialTicketNumber();
+        document.getElementById('ttInformedTime').value = getFormattedTime();
+      }
+      if(pageId === 'handling-page') {
+        document.getElementById('nav-handling').classList.add('active');
+        renderTTTable();
+      }
+    }
+
+    function navigateToSiteDetails(siteIdStr) {
+      showPage('search-page');
+      const inputEl = document.getElementById('searchSiteId');
+      if (inputEl) {
+        inputEl.value = String(siteIdStr || '').trim().toUpperCase();
+        searchSite();
+      }
+    }
+
+    function setCurrentTimeToField(fieldId) {
+      const input = document.getElementById(fieldId);
+      if (input) {
+        input.value = getFormattedTime();
+        input.focus();
+      }
+    }
+
+    function setCurrentInformedTime() {
+      setCurrentTimeToField('ttInformedTime');
+    }
+
+    function formatDateObjToCustom(dateObj) {
+      if (!(dateObj instanceof Date) || isNaN(dateObj.getTime())) return '';
+      const months = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+      const day = String(dateObj.getDate()).padStart(2, '0');
+      const monthName = months[dateObj.getMonth()];
+      const year2 = String(dateObj.getFullYear()).slice(-2);
+
+      let hours24 = dateObj.getHours();
+      const ampm = hours24 >= 12 ? 'PM' : 'AM';
+      let hours12 = hours24 % 12;
+      if (hours12 === 0) hours12 = 12;
+      const minutes = String(dateObj.getMinutes()).padStart(2, '0');
+
+      return `${day}-${monthName}-${year2} | ${hours12}:${minutes} ${ampm}`;
+    }
+
+    function formatCleanTimeValue(rawVal) {
+      if (rawVal === undefined || rawVal === null) return '';
+      const strVal = String(rawVal).trim();
+      if (!strVal || strVal === '-') return strVal;
+
+      const monthMap = {
+        JAN: 0, FEB: 1, MAR: 2, APR: 3, MAY: 4, JUN: 5,
+        JUL: 6, AUG: 7, SEP: 8, OCT: 9, NOV: 10, DEC: 11
+      };
+
+      const matchFormatted = strVal.match(/^(\d{1,2})-([A-Z]{3})-(\d{2,4})\s*\|\s*(\d{1,2}):(\d{2})(?:\s*(AM|PM))?$/i);
+      if (matchFormatted) {
+        const day = parseInt(matchFormatted[1], 10);
+        const monStr = matchFormatted[2].toUpperCase();
+        let yearNum = parseInt(matchFormatted[3], 10);
+        if (yearNum < 100) yearNum += 2000;
+
+        let hr = parseInt(matchFormatted[4], 10);
+        const min = parseInt(matchFormatted[5], 10);
+        const ampm = matchFormatted[6] ? matchFormatted[6].toUpperCase() : null;
+
+        if (ampm) {
+          if (ampm === 'PM' && hr < 12) hr += 12;
+          if (ampm === 'AM' && hr === 12) hr = 0;
+        }
+
+        if (monStr in monthMap) {
+          const d = new Date(yearNum, monthMap[monStr], day, hr, min, 0, 0);
+          return formatDateObjToCustom(d);
+        }
+      }
+
+      if (typeof rawVal === 'number' && !isNaN(rawVal)) {
+        const ms = Math.round((rawVal - 25569) * 86400 * 1000);
+        const d = new Date(ms);
+        if (!isNaN(d.getTime())) {
+          return formatDateObjToCustom(d);
+        }
+      }
+
+      const numVal = Number(strVal);
+      if (!isNaN(numVal) && /^\d+(\.\d+)?$/.test(strVal)) {
+        const ms = Math.round((numVal - 25569) * 86400 * 1000);
+        const d = new Date(ms);
+        if (!isNaN(d.getTime())) {
+          return formatDateObjToCustom(d);
+        }
+      }
+
+      const parsedDate = new Date(strVal);
+      if (!isNaN(parsedDate.getTime())) {
+        return formatDateObjToCustom(parsedDate);
+      }
+
+      return strVal;
+    }
+
+    function getFormattedTime(dateObj = new Date()) {
+      return formatDateObjToCustom(dateObj);
+    }
+
+    function normalizeImportedTimeValue(rawVal, fallbackStr = '') {
+      if (rawVal === undefined || rawVal === null || String(rawVal).trim() === '') {
+        return fallbackStr;
+      }
+      return formatCleanTimeValue(rawVal);
+    }
+
+    function formatPhoneForWa(phoneStr) {
+      if(!phoneStr) return '';
+      let cleaned = String(phoneStr).replace(/\D/g, '');
+      if(cleaned.startsWith('0')) {
+        cleaned = '966' + cleaned.substring(1);
+      } else if(!cleaned.startsWith('966') && cleaned.length === 9) {
+        cleaned = '966' + cleaned;
+      }
+      return cleaned;
+    }
+
+    function copyToClipboard(text) {
+      navigator.clipboard.writeText(text);
+      alert('Copied to clipboard: ' + text);
+    }
+
+    let currentSearchedSite = null;
+    let pendingMatchedSite = null;
+
+    function getMatchingSites(queryStr) {
+      const q = String(queryStr || '').trim().toUpperCase();
+      if (!q) return [];
+      const matches = [];
+      for (let i = 0; i < database.length; i++) {
+        const item = database[i];
+        if (!item) continue;
+        const siteId = String(item['Site ID'] || '').trim().toUpperCase();
+        if (siteId.includes(q)) {
+          matches.push({ site: item, originalIndex: i });
+        }
+      }
+      return matches;
+    }
+
+    function selectMatchedSiteByIndex(dbIndex) {
+      const targetSite = database[dbIndex];
+      if (!targetSite) return;
+      pendingMatchedSite = targetSite;
+      renderSiteDetailsPanel(targetSite);
+    }
+
+    function updateLiveSiteMatches(queryStr, showNotFoundAlert = false) {
+      const q = String(queryStr || '').trim().toUpperCase();
+      const alertNotFound = document.getElementById('searchNotFound');
+      const matchStrip = document.getElementById('siteMatchStrip');
+      const countTextEl = document.getElementById('siteMatchCountText');
+      const pillsListEl = document.getElementById('siteMatchPillsList');
+      const resultCard = document.getElementById('siteResultCard');
+
+      if (!q) {
+        matchStrip.style.display = 'none';
+        pillsListEl.innerHTML = '';
+        alertNotFound.style.display = 'none';
+        pendingMatchedSite = null;
+        return;
+      }
+
+      const matches = getMatchingSites(q);
+      if (matches.length > 0) {
+        alertNotFound.style.display = 'none';
+        const maxDisplay = 12;
+        const visibleMatches = matches.slice(0, maxDisplay);
+        pendingMatchedSite = visibleMatches[0].site;
+
+        if (matches.length > maxDisplay) {
+          countTextEl.innerText = `${matches.length} matches (showing first ${maxDisplay})`;
+        } else {
+          countTextEl.innerText = `${matches.length} ${matches.length === 1 ? 'match' : 'matches'}`;
+        }
+
+        pillsListEl.innerHTML = visibleMatches.map(({ site, originalIndex }) => {
+          const idText = String(site['Site ID'] || '').trim();
+          const distText = String(site['District'] || '').trim();
+          const fullTitle = escapeHtmlAttr(`${idText}${distText ? ' · ' + distText : ''}`);
+          return `
+            <button type="button" class="site-match-item-pill" title="${fullTitle}" onclick="selectMatchedSiteByIndex(${originalIndex})">
+              <span>${escapeHtmlAttr(idText)}</span>
+              ${distText ? `<span class="match-district">${escapeHtmlAttr(distText)}</span>` : ''}
+            </button>
+          `;
+        }).join('');
+
+        matchStrip.style.display = 'block';
+      } else {
+        pendingMatchedSite = null;
+        matchStrip.style.display = 'none';
+        pillsListEl.innerHTML = '';
+        resultCard.style.display = 'none';
+        if (showNotFoundAlert) {
+          alertNotFound.style.display = 'block';
+        }
+      }
+    }
+
+    function handleSiteInput(val) {
+      const inputEl = document.getElementById('searchSiteId');
+      inputEl.value = val.toUpperCase();
+      updateLiveSiteMatches(inputEl.value, false);
+    }
+
+    function formatDisplayPhone(phoneVal) {
+      if (phoneVal === null || phoneVal === undefined || String(phoneVal).trim() === '') return '';
+      const raw = String(phoneVal).trim();
+      const digits = raw.replace(/\D/g, '');
+      if (digits.startsWith('966') && digits.length >= 12) {
+        return '+' + digits.slice(0, 3) + ' ' + digits.slice(3, 5) + ' ' + digits.slice(5, 8) + ' ' + digits.slice(8);
+      }
+      if (digits.startsWith('0') && digits.length === 10) {
+        return '+966 ' + digits.slice(1, 3) + ' ' + digits.slice(3, 6) + ' ' + digits.slice(6);
+      }
+      if (digits.length === 9) {
+        return '+966 ' + digits.slice(0, 2) + ' ' + digits.slice(2, 5) + ' ' + digits.slice(5);
+      }
+      return raw;
+    }
+
+    function searchSite() {
+      const siteIdInput = document.getElementById('searchSiteId').value.trim().toUpperCase();
+      const resultCard = document.getElementById('siteResultCard');
+
+      if (!siteIdInput) {
+        alert('Please enter a Site ID');
+        return;
+      }
+
+      const matches = getMatchingSites(siteIdInput);
+      if (matches.length > 0) {
+        updateLiveSiteMatches(siteIdInput, false);
+        const exactMatch = matches.find(m => String(m.site['Site ID']).trim().toUpperCase() === siteIdInput);
+        if (exactMatch) {
+          renderSiteDetailsPanel(exactMatch.site);
+        } else {
+          resultCard.style.display = 'none';
+        }
+      } else {
+        updateLiveSiteMatches(siteIdInput, true);
+      }
+    }
+
+    function openMatchedSiteDetails() {
+      if (!pendingMatchedSite) return;
+      renderSiteDetailsPanel(pendingMatchedSite);
+    }
+
+    function focusSiteIdHeader() {
+      if (currentSearchedSite) {
+        renderSiteDetailsPanel(currentSearchedSite);
+      }
+    }
+
+    function renderSiteDetailsPanel(foundSite) {
+      hideSiteOverviewPanel();
+      const resultCard = document.getElementById('siteResultCard');
+      resultCard.style.display = 'block';
+      currentSearchedSite = foundSite;
+
+      document.getElementById('resSiteId').innerText = foundSite['Site ID'];
+      document.getElementById('resSiteId').title = foundSite['Site ID'] || '';
+      const dist = foundSite['District'] || 'N/A';
+      const reg = foundSite['Region'] || 'N/A';
+      document.getElementById('resSubMeta').innerText = `${dist} · ${reg}`;
+      document.getElementById('resSubMeta').title = `${dist} · ${reg}`;
+
+      document.getElementById('resMode').innerText = foundSite['Mode'] || 'Running';
+      document.getElementById('resMode').title = foundSite['Mode'] || 'Running';
+      document.getElementById('resCustomerBadge').innerText = foundSite['Customer'] || 'N/A';
+      document.getElementById('resCustomerBadge').title = foundSite['Customer'] || 'N/A';
+      document.getElementById('resProjectBadge').innerText = foundSite['Project'] || 'N/A';
+      document.getElementById('resProjectBadge').title = foundSite['Project'] || 'N/A';
+
+      document.getElementById('resInfoSiteId').innerText = foundSite['Site ID'];
+      document.getElementById('resInfoSiteId').title = foundSite['Site ID'] || '';
+      document.getElementById('resSupplier').innerText = foundSite['Supplier'] || 'N/A';
+      document.getElementById('resSupplier').title = foundSite['Supplier'] || 'N/A';
+      document.getElementById('resProject').innerText = foundSite['Project'] || 'N/A';
+      document.getElementById('resProject').title = foundSite['Project'] || 'N/A';
+      document.getElementById('resDistrict').innerText = dist;
+      document.getElementById('resDistrict').title = dist;
+      document.getElementById('resRegion').innerText = reg;
+      document.getElementById('resRegion').title = reg;
+      document.getElementById('resCustomer').innerText = foundSite['Customer'] || 'N/A';
+      document.getElementById('resCustomer').title = foundSite['Customer'] || 'N/A';
+      const coordsText = (foundSite['Latitude'] && foundSite['Longitude']) ? (foundSite['Latitude'] + ', ' + foundSite['Longitude']) : 'N/A';
+      document.getElementById('resCoordinates').innerText = coordsText;
+      document.getElementById('resCoordinates').title = coordsText;
+      const startDateVal = (foundSite['Start Date'] !== undefined && foundSite['Start Date'] !== null && String(foundSite['Start Date']).trim() !== '') ? String(foundSite['Start Date']).trim() : 'N/A';
+      const stopDateVal = (foundSite['Stop date'] !== undefined && foundSite['Stop date'] !== null && String(foundSite['Stop date']).trim() !== '') ? String(foundSite['Stop date']).trim() : 'N/A';
+      const startStopEl = document.getElementById('resStartStopDate');
+      if (startStopEl) {
+        startStopEl.innerText = `${startDateVal} / ${stopDateVal}`;
+        startStopEl.title = `${startDateVal} / ${stopDateVal}`;
+      }
+
+      const knownKeys = [
+        "Site ID", "Supplier", "Project", "District", "Region",
+        "Customer", "Latitude", "Longitude", "Start Date", "Stop date", "Mode", "Location",
+        "Team Name", "Team Phone Number", "1st Escalation", "Phone Number",
+        "2nd Escalation", "Phone Number2", "3rd Escalation", "Phone Number22"
+      ];
+
+      let extraRowsHtml = '';
+      Object.keys(foundSite).forEach(key => {
+        if (!knownKeys.includes(key)) {
+          const val = foundSite[key];
+          if (val !== undefined && val !== null && String(val).trim() !== '') {
+            const cleanKey = String(key).trim();
+            const safeVal = escapeHtmlAttr(val);
+            if (!cleanKey) {
+              extraRowsHtml += `
+                <div class="site-meta-row justify-content-center text-center" title="${safeVal}">
+                  <span class="site-meta-val w-100 text-center" title="${safeVal}">${safeVal}</span>
+                </div>
+              `;
+            } else {
+              extraRowsHtml += `
+                <div class="site-meta-row" title="${escapeHtmlAttr(cleanKey + ': ' + val)}">
+                  <span class="site-meta-label" title="${escapeHtmlAttr(cleanKey)}">${escapeHtmlAttr(cleanKey)}</span>
+                  <span class="site-meta-val" title="${safeVal}">${safeVal}</span>
+                </div>
+              `;
+            }
+          }
+        }
+      });
+
+      const extraContainer = document.getElementById('extraSiteInfoContainer');
+      if (extraContainer) {
+        if (extraRowsHtml) {
+          extraContainer.innerHTML = `
+            <div class="section-col-title mt-3">Additional Details</div>
+            <div class="p-3 rounded-3 border extra-details-blink-box">
+              ${extraRowsHtml}
+            </div>
+          `;
+          extraContainer.style.display = 'block';
+        } else {
+          extraContainer.innerHTML = '';
+          extraContainer.style.display = 'none';
+        }
+      }
+
+      const teamContainer = document.getElementById('teamOnSiteContainer');
+      const teamName = (foundSite['Team Name'] || '').trim() || 'Not assigned';
+      const teamPhoneDisplay = formatDisplayPhone(foundSite['Team Phone Number']);
+      const teamWa = getTechnicianWaUrl(foundSite['Team Phone Number'], foundSite, teamName);
+
+      teamContainer.innerHTML = `
+        <div class="team-box-card">
+          <div class="text-muted small mb-1">Team name</div>
+          <div class="fw-bold fs-6 text-dark mb-2" title="${escapeHtmlAttr(teamName)}">${escapeHtmlAttr(teamName)}</div>
+          <div class="d-flex flex-wrap align-items-center gap-2">
+            ${teamPhoneDisplay ? `<span class="phone-link-teal" title="${escapeHtmlAttr(teamPhoneDisplay)}">${escapeHtmlAttr(teamPhoneDisplay)}</span>` : `<span class="text-muted small">No phone</span>`}
+            ${teamWa ? `<a href="${teamWa}" target="_blank" class="btn-pill-action">WhatsApp</a>` : ''}
+            ${teamPhoneDisplay ? `<button type="button" class="btn-pill-action" onclick="copyToClipboard('${escapeHtmlAttr(teamPhoneDisplay)}')">Copy</button>` : ''}
+          </div>
+        </div>
+      `;
+
+      const escContainer = document.getElementById('escalationContainer');
+      const escList = [
+        { rank: '1st', circleClass: 'esc-circle-1', label: '1st escalation', name: foundSite['1st Escalation'], phone: foundSite['Phone Number'] },
+        { rank: '2nd', circleClass: 'esc-circle-2', label: '2nd escalation', name: foundSite['2nd Escalation'], phone: foundSite['Phone Number2'] },
+        { rank: '3rd', circleClass: 'esc-circle-3', label: '3rd escalation', name: foundSite['3rd Escalation'], phone: foundSite['Phone Number22'] }
+      ];
+
+      escContainer.innerHTML = escList.map(esc => {
+        const hasName = esc.name && String(esc.name).trim() !== '';
+        const dispPhone = formatDisplayPhone(esc.phone);
+        const waNum = formatPhoneForWa(esc.phone);
+
+        if (!hasName && !dispPhone) {
+          return `
+            <div class="esc-row-card">
+              <div class="esc-circle ${esc.circleClass}">${esc.rank}</div>
+              <div>
+                <div class="text-muted small">${esc.label}</div>
+                <div class="text-secondary fw-semibold">&mdash;</div>
+                <div class="text-muted small">Not assigned</div>
+              </div>
+            </div>
+          `;
+        }
+
+        const escNameText = hasName ? String(esc.name).trim() : 'N/A';
+
+        return `
+          <div class="esc-row-card">
+            <div class="esc-circle ${esc.circleClass}">${esc.rank}</div>
+            <div class="flex-grow-1">
+              <div class="text-muted small">${esc.label}</div>
+              <div class="fw-bold text-dark mb-1" title="${escapeHtmlAttr(escNameText)}">${escapeHtmlAttr(escNameText)}</div>
+              <div class="d-flex flex-wrap align-items-center gap-2">
+                ${dispPhone ? `<span class="phone-link-teal" title="${escapeHtmlAttr(dispPhone)}">${escapeHtmlAttr(dispPhone)}</span>` : `<span class="text-muted small">Not assigned</span>`}
+                ${waNum ? `<a href="https://wa.me/${waNum}" target="_blank" class="btn-pill-action">WhatsApp</a>` : ''}
+                ${dispPhone ? `<button type="button" class="btn-pill-action" onclick="copyToClipboard('${escapeHtmlAttr(dispPhone)}')">Copy</button>` : ''}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      resultCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function proceedToCreateTT() {
+      if (!currentSearchedSite) return;
+      showPage('create-page');
+      
+      const fullTeamName = String(currentSearchedSite['Team Name'] || '').trim();
+      document.getElementById('ttSiteId').value = currentSearchedSite['Site ID'];
+      document.getElementById('ttInformedTo').value = fullTeamName;
+      document.getElementById('ttInformedTo').dataset.fullName = fullTeamName;
+      document.getElementById('ttNumber').value = getNextSerialTicketNumber();
+      document.getElementById('ttInformedTime').value = getFormattedTime();
+    }
+
+    function onStatusChange(val) {
+      const currentTime = getFormattedTime();
+      if(val === 'Arrived') {
+        document.getElementById('ttArrivedTime').value = currentTime;
+      } else if(val === 'Resolved') {
+        document.getElementById('ttResolvedTime').value = currentTime;
+      }
+    }
+
+    function onEditStatusChange(val) {
+      const currentTime = getFormattedTime();
+      if(val === 'Arrived') {
+        document.getElementById('editArrivedTime').value = currentTime;
+      } else if(val === 'Resolved') {
+        document.getElementById('editResolvedTime').value = currentTime;
+      }
+    }
+
+    function clearTTForm() {
+      document.getElementById('ttForm').reset();
+      delete document.getElementById('ttInformedTo').dataset.fullName;
+      document.getElementById('ttNumber').value = getNextSerialTicketNumber();
+      document.getElementById('ttInformedTime').value = getFormattedTime();
+      document.getElementById('ttFaultCustom').style.display = 'none';
+      document.getElementById('ttEtaCustomContainer').style.display = 'none';
+    }
+
+    function saveTT() {
+      const ttNumber = document.getElementById('ttNumber').value.trim();
+      const priority = document.getElementById('ttPriority').value;
+      const siteId = document.getElementById('ttSiteId').value.trim();
+      
+      let rawFaultInput = document.getElementById('ttFault').value;
+      if (rawFaultInput === 'custom') {
+        rawFaultInput = document.getElementById('ttFaultCustom').value.trim() || 'Custom Fault';
+      }
+      const faultFullName = String(rawFaultInput).trim();
+      const fault = limitFault15(faultFullName);
+
+      const ttInformedInputEl = document.getElementById('ttInformedTo');
+      const rawInformedInput = ttInformedInputEl.value.trim();
+      const informedFullName = (ttInformedInputEl.dataset.fullName && String(ttInformedInputEl.dataset.fullName).trim() === rawInformedInput)
+        ? String(ttInformedInputEl.dataset.fullName).trim()
+        : rawInformedInput;
+      const informedTo = limitInformedTo20(informedFullName);
+      const informedVia = document.getElementById('ttInformedVia').value;
+      const informedTime = document.getElementById('ttInformedTime').value.trim();
+      
+      const etaVal = document.getElementById('ttEta').value;
+      const status = document.getElementById('ttStatus').value;
+      const escalated = document.getElementById('ttEscalated').value;
+      const arrivedTime = document.getElementById('ttArrivedTime').value.trim();
+      const resolvedTime = document.getElementById('ttResolvedTime').value.trim();
+      const remarks = document.getElementById('ttRemarks').value.trim();
+
+      if (!ttNumber || !siteId) {
+        alert('TT cannot be created without a TT Number and Site ID. Please enter both before saving.');
+        return;
+      }
+
+      const createdAt = new Date().getTime();
+      let targetEtaTime = null;
+      let etaMinutes = null;
+
+      if(etaVal === 'custom') {
+        const customMins = parseInt(document.getElementById('ttEtaCustom').value);
+        if(!isNaN(customMins) && customMins > 0) {
+          etaMinutes = customMins;
+          targetEtaTime = createdAt + (etaMinutes * 60 * 1000);
+        }
+      } else if(etaVal !== 'none') {
+        etaMinutes = parseInt(etaVal);
+        targetEtaTime = createdAt + (etaMinutes * 60 * 1000);
+      }
+
+      const nowFormatted = getFormattedTime();
+      const statusLogs = [
+        { status: 'Informed', timestamp: informedTime || nowFormatted }
+      ];
+      if (status !== 'Informed') {
+        statusLogs.push({ status: status, timestamp: nowFormatted });
+      }
+
+      const newTT = {
+        ttNumber,
+        priority,
+        siteId,
+        fault,
+        faultFullName,
+        informedTo,
+        informedFullName,
+        informedVia,
+        informedTime,
+        etaMinutes,
+        targetEtaTime,
+        status,
+        escalated,
+        arrivedTime,
+        resolvedTime,
+        remarks,
+        createdAt,
+        statusLogs: statusLogs
+      };
+
+      if (status === 'Resolved' || status === 'Closed') {
+        const parsedRes = parseFormattedTimeToMs(resolvedTime);
+        const parsedInf = parseFormattedTimeToMs(informedTime);
+        const startVal = parsedInf !== null ? parsedInf : createdAt;
+        const endVal = parsedRes !== null ? parsedRes : createdAt;
+        newTT.completedAt = endVal;
+        newTT.frozenDurationMs = Math.max(0, endVal - startVal);
+      }
+      ttList.push(newTT);
+      localStorage.setItem('ttList', JSON.stringify(ttList));
+      alert('Trouble Ticket saved successfully!');
+      clearTTForm();
+      showPage('handling-page');
+    }
+
+    function getStatusBadge(status) {
+      const safeTitle = escapeHtmlAttr(status || '');
+      switch(status) {
+        case 'Informed': return `<span class="badge badge-status-informed" title="${safeTitle}">Informed</span>`;
+        case 'On the way': return `<span class="badge badge-status-ontheway" title="${safeTitle}">On the way</span>`;
+        case 'Arrived': return `<span class="badge badge-status-arrived" title="${safeTitle}">Arrived</span>`;
+        case 'Working': return `<span class="badge badge-status-working" title="${safeTitle}">Working</span>`;
+        case 'Escalate': return `<span class="badge badge-status-escalate" title="${safeTitle}">Escalate</span>`;
+        case 'Access Issue': return `<span class="badge badge-status-accessissue" title="${safeTitle}">Access Issue</span>`;
+        case 'Resolved': return `<span class="badge badge-status-resolved" title="${safeTitle}">Resolved</span>`;
+        case 'Closed': return `<span class="badge badge-status-closed" title="${safeTitle}">Closed</span>`;
+        default: return `<span class="badge bg-secondary" title="${safeTitle}">${escapeHtmlAttr(status)}</span>`;
+      }
+    }
+
+    function getEscalatedBadge(escalated) {
+      const val = String(escalated || 'not escalated').trim();
+      const safeTitle = escapeHtmlAttr(val);
+      switch (val) {
+        case '1st escalated':
+          return `<span class="badge badge-esc-1st" title="${safeTitle}">${escapeHtmlAttr(val)}</span>`;
+        case '2nd escalated':
+          return `<span class="badge badge-esc-2nd" title="${safeTitle}">${escapeHtmlAttr(val)}</span>`;
+        case '3rd escalated':
+          return `<span class="badge badge-esc-3rd" title="${safeTitle}">${escapeHtmlAttr(val)}</span>`;
+        case 'not escalated':
+        default:
+          return `<span class="badge badge-esc-none" title="${safeTitle}">${escapeHtmlAttr(val)}</span>`;
+      }
+    }
+
+    function getTicket24HourSlot(tt) {
+      let ms = null;
+      if (tt && tt.informedTime) {
+        ms = parseFormattedTimeToMs(tt.informedTime);
+      }
+      if (ms === null && tt && tt.createdAt) {
+        ms = Number(tt.createdAt);
+      }
+      if (ms === null || isNaN(ms)) return null;
+      const d = new Date(ms);
+      return Math.floor(new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime() / (24 * 60 * 60 * 1000));
+    }
+
+    function renderTTTable() {
+      const tbody = document.getElementById('ttTableBody');
+      tbody.innerHTML = '';
+
+      let total = ttList.length;
+      let openCount = 0;
+      let runningCount = 0;
+      let resolvedCount = 0;
+      let closedCount = 0;
+      let expiredCount = 0;
+
+      const now = new Date().getTime();
+
+      const sortedTickets = ttList.map((tt, originalIndex) => ({ tt, originalIndex }))
+        .sort((a, b) => String(b.tt.ttNumber || '').localeCompare(String(a.tt.ttNumber || ''), undefined, { numeric: true, sensitivity: 'base' }));
+
+      let prevSlot = null;
+
+      sortedTickets.forEach(({ tt, originalIndex: index }) => {
+        const currentSlot = getTicket24HourSlot(tt);
+        if (prevSlot !== null && currentSlot !== null && currentSlot !== prevSlot) {
+          const dividerTr = document.createElement('tr');
+          dividerTr.className = 'tt-24h-divider';
+          dividerTr.innerHTML = '<td colspan="13" aria-hidden="true"></td>';
+          tbody.appendChild(dividerTr);
+        }
+        if (currentSlot !== null) {
+          prevSlot = currentSlot;
+        }
+
+        if(tt.status === 'Informed') openCount++;
+        if(tt.status === 'On the way' || tt.status === 'Arrived' || tt.status === 'Working' || tt.status === 'Escalate' || tt.status === 'Access Issue') runningCount++;
+        if(tt.status === 'Resolved') resolvedCount++;
+        if(tt.status === 'Closed') closedCount++;
+
+        let rowClass = '';
+        if(tt.status === 'Resolved') rowClass = 'row-resolved';
+        if(tt.status === 'Closed') rowClass = 'row-closed';
+
+        if(tt.targetEtaTime) {
+          const diff = tt.targetEtaTime - now;
+          if(diff < 0 && tt.status !== 'Arrived' && tt.status !== 'Working' && tt.status !== 'Access Issue' && tt.status !== 'Resolved' && tt.status !== 'Closed') {
+            expiredCount++;
+            rowClass = 'row-overdue';
+          }
+        }
+
+        const tr = document.createElement('tr');
+        if(rowClass) tr.className = rowClass;
+
+        const limitedInformedTo = getDisplayInformedToName(tt);
+        const fullInformedToTitle = escapeHtmlAttr(getFullInformedToName(tt) || limitedInformedTo);
+        const limitedFaultText = getDisplayFaultName(tt);
+        const faultTitle = escapeHtmlAttr(getFullFaultName(tt) || limitedFaultText);
+        const ttNumText = String(tt.ttNumber || '');
+        const siteIdText = String(tt.siteId || '');
+        const priorityText = String(tt.priority || 'Minor');
+        const statusText = String(tt.status || '');
+        const escalatedText = String(tt.escalated || 'not escalated');
+        const infTimeDisp = formatCleanTimeValue(tt.informedTime) || '-';
+        const arrTimeDisp = tt.arrivedTime ? formatCleanTimeValue(tt.arrivedTime) : '-';
+        const resTimeDisp = tt.resolvedTime ? formatCleanTimeValue(tt.resolvedTime) : '-';
+
+        tr.innerHTML = `
+          <td class="text-center" title="Select Ticket"><input type="checkbox" class="tt-select-checkbox" value="${index}"></td>
+          <td title="${escapeHtmlAttr(ttNumText)}"><strong>${escapeHtmlAttr(ttNumText)}</strong></td>
+          <td title="${escapeHtmlAttr(siteIdText)}">
+            <a href="#" onclick="navigateToSiteDetails('${escapeHtmlAttr(siteIdText)}'); return false;" class="text-decoration-none fw-bold text-primary" title="${escapeHtmlAttr(siteIdText)}">
+              ${escapeHtmlAttr(siteIdText)}
+            </a>
+          </td>
+          <td title="${escapeHtmlAttr(priorityText)}"><span class="badge ${tt.priority === 'Critical' ? 'bg-danger' : (tt.priority === 'Major' ? 'bg-warning text-dark' : 'bg-info')}" title="${escapeHtmlAttr(priorityText)}">${escapeHtmlAttr(priorityText)}</span></td>
+          <td title="${faultTitle}"><span class="fault-15-cell" title="${faultTitle}">${escapeHtmlAttr(limitedFaultText)}</span></td>
+          <td title="${fullInformedToTitle}"><span class="informed-to-cell" title="${fullInformedToTitle}">${escapeHtmlAttr(limitedInformedTo)}</span></td>
+          <td title="${escapeHtmlAttr(statusText)}">${getStatusBadge(statusText)}</td>
+          <td title="${escapeHtmlAttr(escalatedText)}">${getEscalatedBadge(escalatedText)}</td>
+          <td class="eta-col-td" title="ETA Countdown"><span class="eta-timer" id="timer-${index}" title="ETA Countdown">--:--</span></td>
+          <td class="tt-time-col" title="${escapeHtmlAttr(infTimeDisp)}">${escapeHtmlAttr(infTimeDisp)}</td>
+          <td class="tt-time-col" title="${escapeHtmlAttr(arrTimeDisp)}">${escapeHtmlAttr(arrTimeDisp)}</td>
+          <td class="tt-time-col" title="${escapeHtmlAttr(resTimeDisp)}">${escapeHtmlAttr(resTimeDisp)}</td>
+          <td class="text-center">
+            <div class="action-btn-group">
+              <button type="button" class="btn btn-dark btn-icon-action" onclick="openRemarksModal(${index})" title="Remarks" aria-label="Remarks">
+                <i class="fa-solid fa-comment"></i>
+              </button>
+              <button type="button" class="btn btn-primary btn-icon-action" onclick="openEditModal(${index})" title="Edit" aria-label="Edit">
+                <i class="fa-solid fa-pen"></i>
+              </button>
+              <button type="button" class="btn btn-danger btn-icon-action" onclick="deleteTT(${index})" title="Delete" aria-label="Delete">
+                <i class="fa-solid fa-trash"></i>
+              </button>
+            </div>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      document.getElementById('statTotal').innerText = total;
+      document.getElementById('statOpen').innerText = openCount;
+      document.getElementById('statRunning').innerText = runningCount;
+      document.getElementById('statResolved').innerText = resolvedCount;
+      document.getElementById('statClosed').innerText = closedCount;
+      document.getElementById('statExpired').innerText = expiredCount;
+
+      updateCountdowns();
+    }
+
+    function updateCountdowns() {
+      const now = new Date().getTime();
+      ttList.forEach((tt, index) => {
+        const timerElem = document.getElementById(`timer-${index}`);
+        if(!timerElem) return;
+
+        if(tt.status === 'Arrived' || tt.status === 'Working' || tt.status === 'Access Issue' || tt.status === 'Resolved' || tt.status === 'Closed') {
+          timerElem.innerText = 'Done';
+          timerElem.title = 'ETA Completed (' + (tt.status || 'Done') + ')';
+          timerElem.className = 'text-success fw-bold text-nowrap';
+          return;
+        }
+
+        if(!tt.targetEtaTime) {
+          timerElem.innerText = 'No ETA';
+          timerElem.title = 'No ETA Set';
+          timerElem.className = 'text-muted text-nowrap';
+          return;
+        }
+
+        const diff = tt.targetEtaTime - now;
+        if(diff >= 0) {
+          const mins = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+          const secs = Math.floor((diff % (1000 * 60)) / 1000);
+          const hours = Math.floor(diff / (1000 * 60 * 60));
+          
+          let display = '';
+          if(hours > 0) display += hours + 'h ';
+          display += (mins < 10 ? '0' + mins : mins) + 'm ' + (secs < 10 ? '0' + secs : secs) + 's';
+          
+          timerElem.innerText = display;
+          timerElem.title = 'Remaining ETA: ' + display;
+          timerElem.className = 'eta-timer text-primary';
+        } else {
+          const absDiff = Math.abs(diff);
+          const mins = Math.floor((absDiff % (1000 * 60 * 60)) / (1000 * 60));
+          const secs = Math.floor((absDiff % (1000 * 60)) / 1000);
+          const hours = Math.floor(absDiff / (1000 * 60 * 60));
+
+          let display = '-';
+          if(hours > 0) display += hours + 'h ';
+          display += (mins < 10 ? '0' + mins : mins) + 'm ' + (secs < 10 ? '0' + secs : secs) + 's';
+
+          timerElem.innerText = display;
+          timerElem.title = 'Expired ETA by: ' + display.replace(/^-/, '');
+          timerElem.className = 'eta-timer text-expired';
+        }
+      });
+    }
+
+    setInterval(updateCountdowns, 1000);
+
+    let editModalObj = null;
+    function openEditModal(index) {
+      const tt = ttList[index];
+      document.getElementById('editTtIndex').value = index;
+      document.getElementById('editTtNumber').value = tt.ttNumber || '';
+      document.getElementById('editPriority').value = tt.priority || 'Minor';
+      document.getElementById('editSiteId').value = tt.siteId || '';
+
+      const faultSelect = document.getElementById('editFault');
+      const faultCustomInput = document.getElementById('editFaultCustom');
+      const knownFaults = ['site down', 'power fail'];
+      const currentFaultLower = String(tt.fault || '').trim().toLowerCase();
+
+      if (knownFaults.includes(currentFaultLower)) {
+        faultSelect.value = currentFaultLower;
+        faultCustomInput.style.display = 'none';
+        faultCustomInput.value = '';
+      } else if (getFullFaultName(tt)) {
+        faultSelect.value = 'custom';
+        faultCustomInput.style.display = 'block';
+        faultCustomInput.value = getFullFaultName(tt);
+      } else {
+        faultSelect.value = 'site down';
+        faultCustomInput.style.display = 'none';
+        faultCustomInput.value = '';
+      }
+
+      const editInfEl = document.getElementById('editInformedTo');
+      const fullInfName = getFullInformedToName(tt);
+      editInfEl.value = fullInfName || tt.informedTo || '';
+      editInfEl.dataset.fullName = fullInfName;
+      document.getElementById('editInformedVia').value = tt.informedVia || 'Phone call';
+      document.getElementById('editInformedTime').value = tt.informedTime || '';
+
+      document.getElementById('editStatus').value = tt.status;
+      document.getElementById('editEta').value = 'keep';
+      document.getElementById('editEtaCustomContainer').style.display = 'none';
+      document.getElementById('editEtaCustom').value = '';
+      document.getElementById('editEscalated').value = tt.escalated || 'not escalated';
+      document.getElementById('editArrivedTime').value = tt.arrivedTime || '';
+      document.getElementById('editResolvedTime').value = tt.resolvedTime || '';
+      document.getElementById('editRemarks').value = tt.remarks || '';
+
+      const headerSiteId = document.getElementById('editModalSiteIdHeader');
+      if (tt.siteId) {
+        headerSiteId.innerText = tt.siteId;
+        headerSiteId.style.display = 'inline-block';
+      } else {
+        headerSiteId.style.display = 'none';
+      }
+
+      editModalObj = new bootstrap.Modal(document.getElementById('editModal'));
+      editModalObj.show();
+    }
+
+    function saveTTEdit() {
+      const index = document.getElementById('editTtIndex').value;
+      if(index === '') return;
+
+      const updatedTtNumber = document.getElementById('editTtNumber').value.trim();
+      const updatedSiteId = document.getElementById('editSiteId').value.trim().toUpperCase();
+      if (!updatedTtNumber || !updatedSiteId) {
+        alert('TT Number and Site ID are required.');
+        return;
+      }
+
+      let rawUpdatedFault = document.getElementById('editFault').value;
+      if (rawUpdatedFault === 'custom') {
+        rawUpdatedFault = document.getElementById('editFaultCustom').value.trim() || 'Custom Fault';
+      }
+      const updatedFaultFullName = String(rawUpdatedFault).trim();
+      const updatedFault = limitFault15(updatedFaultFullName);
+
+      const etaVal = document.getElementById('editEta').value;
+      if(etaVal === 'none') {
+        ttList[index].targetEtaTime = null;
+        ttList[index].etaMinutes = null;
+      } else if(etaVal === 'custom') {
+        const customMins = parseInt(document.getElementById('editEtaCustom').value);
+        if(!isNaN(customMins) && customMins > 0) {
+          ttList[index].etaMinutes = customMins;
+          ttList[index].targetEtaTime = new Date().getTime() + (customMins * 60 * 1000);
+        }
+      } else if(etaVal !== 'keep') {
+        const mins = parseInt(etaVal);
+        ttList[index].etaMinutes = mins;
+        ttList[index].targetEtaTime = new Date().getTime() + (mins * 60 * 1000);
+      }
+
+      const prevStatus = ttList[index].status;
+      const newStatus = document.getElementById('editStatus').value;
+
+      const editInfInputEl = document.getElementById('editInformedTo');
+      const editedRawInf = editInfInputEl.value.trim();
+      const fullInfSaved = (editInfInputEl.dataset.fullName && String(editInfInputEl.dataset.fullName).trim() === editedRawInf)
+        ? String(editInfInputEl.dataset.fullName).trim()
+        : editedRawInf;
+      const editedInf20 = limitInformedTo20(fullInfSaved);
+
+      ttList[index].ttNumber = updatedTtNumber;
+      ttList[index].siteId = updatedSiteId;
+      ttList[index].fault = updatedFault;
+      ttList[index].faultFullName = updatedFaultFullName;
+      ttList[index].informedTo = editedInf20;
+      ttList[index].informedFullName = fullInfSaved;
+      ttList[index].informedVia = document.getElementById('editInformedVia').value;
+      ttList[index].priority = document.getElementById('editPriority').value;
+      ttList[index].status = newStatus;
+      ttList[index].escalated = document.getElementById('editEscalated').value;
+      ttList[index].informedTime = document.getElementById('editInformedTime').value;
+      ttList[index].arrivedTime = document.getElementById('editArrivedTime').value;
+      ttList[index].resolvedTime = document.getElementById('editResolvedTime').value;
+      ttList[index].remarks = document.getElementById('editRemarks').value;
+
+      if (!ttList[index].statusLogs) {
+        ttList[index].statusLogs = [];
+      }
+
+      const nowFormatted = getFormattedTime();
+      if (prevStatus !== newStatus || ttList[index].statusLogs.length === 0) {
+        let tsToUse = nowFormatted;
+        if (newStatus === 'Arrived' && ttList[index].arrivedTime) tsToUse = ttList[index].arrivedTime;
+        if ((newStatus === 'Resolved' || newStatus === 'Closed') && ttList[index].resolvedTime) tsToUse = ttList[index].resolvedTime;
+        ttList[index].statusLogs.push({ status: newStatus, timestamp: tsToUse });
+      }
+
+      const updatedStatus = ttList[index].status;
+      if (updatedStatus === 'Resolved' || updatedStatus === 'Closed') {
+        const parsedRes = parseFormattedTimeToMs(ttList[index].resolvedTime);
+        const parsedInf = parseFormattedTimeToMs(ttList[index].informedTime);
+        const startVal = parsedInf !== null ? parsedInf : (ttList[index].createdAt || new Date().getTime());
+        const endVal = parsedRes !== null ? parsedRes : new Date().getTime();
+        ttList[index].completedAt = endVal;
+        ttList[index].frozenDurationMs = Math.max(0, endVal - startVal);
+      } else {
+        ttList[index].completedAt = null;
+        ttList[index].frozenDurationMs = null;
+      }
+
+      localStorage.setItem('ttList', JSON.stringify(ttList));
+      editModalObj.hide();
+      renderTTTable();
+    }
+
+    function parseFormattedTimeToMs(timeStr) {
+      if (!timeStr || typeof timeStr !== 'string') return null;
+      const parts = timeStr.split('|');
+      if (parts.length !== 2) return null;
+      const datePart = parts[0].trim();
+      const timePart = parts[1].trim();
+
+      const dateMatch = datePart.match(/^(\d{1,2})-([A-Z]{3})-(\d{2,4})$/i);
+      const timeMatch = timePart.match(/^(\d{1,2}):(\d{2})(?:\s*(AM|PM))?$/i);
+      if (!dateMatch || !timeMatch) return null;
+
+      const day = parseInt(dateMatch[1], 10);
+      const monthStr = dateMatch[2].toUpperCase();
+      let year = parseInt(dateMatch[3], 10);
+      if (year < 100) year += 2000;
+
+      const months = {
+        JAN: 0, FEB: 1, MAR: 2, APR: 3, MAY: 4, JUN: 5,
+        JUL: 6, AUG: 7, SEP: 8, OCT: 9, NOV: 10, DEC: 11
+      };
+      if (!(monthStr in months)) return null;
+      const month = months[monthStr];
+
+      let hours = parseInt(timeMatch[1], 10);
+      const minutes = parseInt(timeMatch[2], 10);
+      const ampm = timeMatch[3] ? timeMatch[3].toUpperCase() : null;
+
+      if (ampm === 'PM' && hours !== 12) hours += 12;
+      if (ampm === 'AM' && hours === 12) hours = 0;
+
+      const d = new Date(year, month, day, hours, minutes, 0, 0);
+      const ms = d.getTime();
+      return isNaN(ms) ? null : ms;
+    }
+
+    function formatDurationHuman(diffMs) {
+      if (diffMs === null || diffMs === undefined || isNaN(diffMs) || diffMs < 0) {
+        return '0s';
+      }
+      const totalSeconds = Math.floor(diffMs / 1000);
+      const hours = Math.floor(totalSeconds / 3600);
+      const minutes = Math.floor((totalSeconds % 3600) / 60);
+      const seconds = totalSeconds % 60;
+
+      const parts = [];
+      if (hours > 0) parts.push(`${hours}h`);
+      if (minutes > 0) parts.push(`${minutes}m`);
+      if (seconds > 0 || parts.length === 0) parts.push(`${seconds}s`);
+
+      return parts.join(' ');
+    }
+
+    function getTTDurationText(tt) {
+      if (!tt) return 'N/A';
+
+      const parsedInformed = parseFormattedTimeToMs(tt.informedTime);
+      const startMs = parsedInformed !== null ? parsedInformed : (tt.createdAt || null);
+      if (!startMs) return 'N/A';
+
+      const isCompleted = (tt.status === 'Resolved' || tt.status === 'Closed');
+      let endMs = new Date().getTime();
+
+      if (isCompleted) {
+        const parsedResolved = parseFormattedTimeToMs(tt.resolvedTime);
+        if (parsedResolved !== null) {
+          endMs = parsedResolved;
+        } else if (tt.completedAt) {
+          endMs = tt.completedAt;
+        } else if (tt.frozenDurationMs !== undefined && tt.frozenDurationMs !== null) {
+          return formatDurationHuman(tt.frozenDurationMs);
+        } else {
+          endMs = tt.completedAt || new Date().getTime();
+        }
+      }
+
+      const diffMs = Math.max(0, endMs - startMs);
+      return formatDurationHuman(diffMs);
+    }
+
+    let activeRemarksModalIndex = null;
+
+    function refreshOpenRemarksDuration() {
+      if (activeRemarksModalIndex === null) return;
+      const modalEl = document.getElementById('remarksModal');
+      if (!modalEl || !modalEl.classList.contains('show')) return;
+      const tt = ttList[activeRemarksModalIndex];
+      const durBadge = document.getElementById('remarksTtDuration');
+      if (tt && durBadge) {
+        durBadge.innerHTML = `<i class="fa-solid fa-stopwatch me-1"></i>Duration: ${getTTDurationText(tt)}`;
+        durBadge.style.display = 'inline-flex';
+        durBadge.style.alignItems = 'center';
+      }
+    }
+
+    setInterval(refreshOpenRemarksDuration, 1000);
+
+    function toggleStatusTimelinePopup() {
+      const box = document.getElementById('statusTimelinePopupBox');
+      if (!box) return;
+      if (box.style.display === 'none' || box.style.display === '') {
+        renderStatusTimelineContent();
+        box.style.display = 'block';
+      } else {
+        box.style.display = 'none';
+      }
+    }
+
+    function hideStatusTimelinePopup() {
+      const box = document.getElementById('statusTimelinePopupBox');
+      if (box) box.style.display = 'none';
+    }
+
+    function renderStatusTimelineContent() {
+      const container = document.getElementById('statusTimelineList');
+      if (!container || activeRemarksModalIndex === null) return;
+
+      const tt = ttList[activeRemarksModalIndex];
+      if (!tt) return;
+
+      let logs = tt.statusLogs || [];
+      if (logs.length === 0) {
+        logs = [
+          { status: 'Informed', timestamp: tt.informedTime || getFormattedTime() }
+        ];
+        if (tt.status && tt.status !== 'Informed') {
+          let ts = getFormattedTime();
+          if (tt.status === 'Arrived' && tt.arrivedTime) ts = tt.arrivedTime;
+          if ((tt.status === 'Resolved' || tt.status === 'Closed') && tt.resolvedTime) ts = tt.resolvedTime;
+          logs.push({ status: tt.status, timestamp: ts });
+        }
+      }
+
+      let html = '';
+      logs.forEach((item) => {
+        let desc = '';
+        if (item.status === 'Informed') {
+          desc = `Team informed at <strong>${item.timestamp}</strong>`;
+        } else if (item.status === 'On the way') {
+          desc = `Team on the way at <strong>${item.timestamp}</strong>`;
+        } else if (item.status === 'Arrived') {
+          desc = `Team arrived on site at <strong>${item.timestamp}</strong>`;
+        } else if (item.status === 'Working') {
+          desc = `Team working at site at <strong>${item.timestamp}</strong>`;
+        } else if (item.status === 'Escalate') {
+          desc = `Status escalated at <strong>${item.timestamp}</strong>`;
+        } else if (item.status === 'Access Issue') {
+          desc = `Access Issue reported at <strong>${item.timestamp}</strong>`;
+        } else if (item.status === 'Resolved') {
+          desc = `Ticket resolved at <strong>${item.timestamp}</strong>`;
+        } else if (item.status === 'Closed') {
+          desc = `Ticket closed at <strong>${item.timestamp}</strong>`;
+        } else {
+          desc = `Status changed to ${item.status} at <strong>${item.timestamp}</strong>`;
+        }
+
+        html += `
+          <div class="status-log-item">
+            <div class="d-flex align-items-center justify-content-between mb-1">
+              ${getStatusBadge(item.status)}
+            </div>
+            <div class="small text-secondary mt-1">${desc}</div>
+          </div>
+        `;
+      });
+
+      container.innerHTML = html;
+    }
+
+    let remarksModalObj = null;
+    function openRemarksModal(index) {
+      const tt = ttList[index];
+      activeRemarksModalIndex = index;
+      document.getElementById('remarksTtIndex').value = index;
+      document.getElementById('remarksTtNumber').innerText = tt.ttNumber || 'N/A';
+      document.getElementById('remarksSiteId').innerText = tt.siteId || 'N/A';
+
+      const durBadge = document.getElementById('remarksTtDuration');
+      if (durBadge) {
+        durBadge.innerHTML = `<i class="fa-solid fa-stopwatch me-1"></i>Duration: ${getTTDurationText(tt)}`;
+        durBadge.style.display = 'inline-flex';
+        durBadge.style.alignItems = 'center';
+      }
+
+      hideStatusTimelinePopup();
+
+      document.getElementById('remarksContentText').value = tt.remarks || '';
+
+      remarksModalObj = new bootstrap.Modal(document.getElementById('remarksModal'));
+      remarksModalObj.show();
+    }
+
+    function saveRemarksPopUp() {
+      const index = document.getElementById('remarksTtIndex').value;
+      if(index === '') return;
+
+      ttList[index].remarks = document.getElementById('remarksContentText').value.trim();
+      localStorage.setItem('ttList', JSON.stringify(ttList));
+      remarksModalObj.hide();
+      renderTTTable();
+      alert('Remarks updated successfully!');
+    }
+
+    function deleteTT(index) {
+      if(confirm('Are you sure you want to delete this TT?')) {
+        ttList.splice(index, 1);
+        localStorage.setItem('ttList', JSON.stringify(ttList));
+        renderTTTable();
+      }
+    }
+
+    function deleteSelectedTTs() {
+      const selectedIndices = getSelectedIndices();
+      if (selectedIndices.length === 0) {
+        alert('Please select at least one ticket to delete.');
+        return;
+      }
+      if (confirm(`Are you sure you want to delete ${selectedIndices.length} selected TT(s)?`)) {
+        const indexSet = new Set(selectedIndices);
+        ttList = ttList.filter((_, idx) => !indexSet.has(idx));
+        localStorage.setItem('ttList', JSON.stringify(ttList));
+        const selectAllEl = document.getElementById('selectAllTTs');
+        if (selectAllEl) selectAllEl.checked = false;
+        renderTTTable();
+      }
+    }
+
+    function toggleSelectAll(source) {
+      const checkboxes = document.querySelectorAll('.tt-select-checkbox');
+      checkboxes.forEach(cb => cb.checked = source.checked);
+    }
+
+    function getSelectedIndices() {
+      const checkboxes = document.querySelectorAll('.tt-select-checkbox:checked');
+      return Array.from(checkboxes).map(cb => parseInt(cb.value, 10));
+    }
+
+    function formatTTForExcel(tt) {
+      return {
+        'TT Number': tt.ttNumber || '',
+        'Site ID': tt.siteId || '',
+        'Priority': tt.priority || '',
+        'Fault': getFullFaultName(tt),
+        'Informed To': getFullInformedToName(tt),
+        'Informed Via': tt.informedVia || '',
+        'Status': tt.status || '',
+        'Escalated Up To': tt.escalated || '',
+        'ETA (Minutes)': tt.etaMinutes ? tt.etaMinutes : 'No ETA',
+        'Informed Time': formatCleanTimeValue(tt.informedTime) || '',
+        'Arrived Time': formatCleanTimeValue(tt.arrivedTime) || '',
+        'Resolved Time': formatCleanTimeValue(tt.resolvedTime) || '',
+        'Remarks': tt.remarks || ''
+      };
+    }
+
+    function downloadExcelRows(rows, baseFilename) {
+      if (!rows || rows.length === 0) {
+        alert('No matching tickets found to export!');
+        return;
+      }
+      if (typeof XLSX === 'undefined') {
+        alert('Excel export library failed to load. Please check your internet connection.');
+        return;
+      }
+      const worksheet = XLSX.utils.json_to_sheet(rows);
+      const workbook = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(workbook, worksheet, 'Tickets');
+      const dateStr = new Date().toISOString().slice(0, 10);
+      XLSX.writeFile(workbook, `${baseFilename}_${dateStr}.xlsx`);
+    }
+
+    function exportAllTickets(baseFilename) {
+      if (ttList.length === 0) {
+        alert('No tickets available to export!');
+        return;
+      }
+      const rows = ttList.map(formatTTForExcel);
+      downloadExcelRows(rows, baseFilename);
+    }
+
+    function exportSelectedAll(baseFilename) {
+      const selectedIndices = getSelectedIndices();
+      if (selectedIndices.length === 0) {
+        alert('Please select at least one ticket checkbox first.');
+        return;
+      }
+      const rows = selectedIndices
+        .map(idx => ttList[idx])
+        .filter(Boolean)
+        .map(formatTTForExcel);
+
+      downloadExcelRows(rows, baseFilename);
+    }
+
+    function triggerImportExcel() {
+      document.getElementById('excelFileInput').click();
+    }
+
+    function handleExcelImport(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const data = new Uint8Array(e.target.result);
+          const workbook = XLSX.read(data, { type: 'array' });
+          const firstSheetName = workbook.SheetNames[0];
+          const worksheet = workbook.Sheets[firstSheetName];
+          const jsonRows = XLSX.utils.sheet_to_json(worksheet, { defval: '' });
+
+          if (!jsonRows || jsonRows.length === 0) {
+            alert('The uploaded file is empty!');
+            return;
+          }
+
+          let addedCount = 0;
+          jsonRows.forEach(row => {
+            const siteId = String(row['Site ID'] || row['siteId'] || row['SITE ID'] || '').trim();
+            if (!siteId) return;
+
+            let ttNum = String(row['TT Number'] || row['ttNumber'] || row['TT NUMBER'] || '').trim();
+            if (!ttNum) {
+              ttNum = getNextSerialTicketNumber();
+            }
+
+            const priority = String(row['Priority'] || row['priority'] || 'Minor').trim();
+            const rawImportedFault = String(row['Fault'] || row['fault'] || 'site down').trim();
+            const fault = limitFault15(rawImportedFault);
+            const faultFullName = rawImportedFault;
+            const rawImportedInformedTo = String(row['Informed To'] || row['informedTo'] || '').trim();
+            const informedTo = limitInformedTo20(rawImportedInformedTo);
+            const informedFullName = rawImportedInformedTo;
+            const informedVia = String(row['Informed Via'] || row['informedVia'] || 'Phone call').trim();
+            const status = String(row['Status'] || row['status'] || 'Informed').trim();
+            const escalated = String(row['Escalated Up To'] || row['escalated'] || 'not escalated').trim();
+            const rawInformedTime = row['Informed Time'] !== undefined && row['Informed Time'] !== '' ? row['Informed Time'] : (row['informedTime'] !== undefined && row['informedTime'] !== '' ? row['informedTime'] : '');
+            const informedTime = normalizeImportedTimeValue(rawInformedTime, getFormattedTime());
+            const rawArrivedTime = row['Arrived Time'] !== undefined && row['Arrived Time'] !== '' ? row['Arrived Time'] : (row['arrivedTime'] !== undefined && row['arrivedTime'] !== '' ? row['arrivedTime'] : '');
+            const arrivedTime = normalizeImportedTimeValue(rawArrivedTime, '');
+            const rawResolvedTime = row['Resolved Time'] !== undefined && row['Resolved Time'] !== '' ? row['Resolved Time'] : (row['resolvedTime'] !== undefined && row['resolvedTime'] !== '' ? row['resolvedTime'] : '');
+            const resolvedTime = normalizeImportedTimeValue(rawResolvedTime, '');
+            const remarks = String(row['Remarks'] || row['remarks'] || '').trim();
+            const etaMinutesVal = parseInt(row['ETA (Minutes)'] || row['etaMinutes'], 10);
+
+            const createdAt = new Date().getTime();
+            let targetEtaTime = null;
+            let etaMinutes = null;
+
+            if (!isNaN(etaMinutesVal) && etaMinutesVal > 0) {
+              etaMinutes = etaMinutesVal;
+              targetEtaTime = createdAt + (etaMinutes * 60 * 1000);
+            }
+
+            const newTT = {
+              ttNumber: ttNum,
+              priority: priority,
+              siteId: siteId.toUpperCase(),
+              fault: fault,
+              faultFullName: faultFullName,
+              informedTo: informedTo,
+              informedFullName: informedFullName,
+              informedVia: informedVia,
+              informedTime: informedTime,
+              etaMinutes: etaMinutes,
+              targetEtaTime: targetEtaTime,
+              status: status,
+              escalated: escalated,
+              arrivedTime: arrivedTime,
+              resolvedTime: resolvedTime,
+              remarks: remarks,
+              createdAt: createdAt,
+              statusLogs: [{ status: status, timestamp: informedTime }]
+            };
+
+            ttList.push(newTT);
+            addedCount++;
+          });
+
+          localStorage.setItem('ttList', JSON.stringify(ttList));
+          renderTTTable();
+          alert(`Successfully imported ${addedCount} tickets from Excel/CSV!`);
+        } catch (err) {
+          console.error(err);
+          alert('Failed to parse Excel/CSV file. Please check the file format.');
+        } finally {
+          event.target.value = '';
+        }
+      };
+
+      reader.readAsArrayBuffer(file);
+    }
+
+    document.addEventListener("DOMContentLoaded", function() {
+      if (Array.isArray(ttList) && ttList.length > 0) {
+        let updated = false;
+        ttList.forEach(item => {
+          if (!item) return;
+          if (item.informedTo && !item.informedFullName) {
+            item.informedFullName = String(item.informedTo).trim();
+            updated = true;
+          }
+          if (item.informedTo) {
+            const normInfTo = limitInformedTo20(getFullInformedToName(item));
+            if (normInfTo !== item.informedTo) { item.informedTo = normInfTo; updated = true; }
+          }
+          if (item.fault && !item.faultFullName) {
+            item.faultFullName = String(item.fault).trim();
+            updated = true;
+          }
+          if (item.fault) {
+            const normFault = limitFault15(getFullFaultName(item));
+            if (normFault !== item.fault) { item.fault = normFault; updated = true; }
+          }
+          if (item.informedTime) {
+            const normInf = formatCleanTimeValue(item.informedTime);
+            if (normInf !== item.informedTime) { item.informedTime = normInf; updated = true; }
+          }
+          if (item.arrivedTime) {
+            const normArr = formatCleanTimeValue(item.arrivedTime);
+            if (normArr !== item.arrivedTime) { item.arrivedTime = normArr; updated = true; }
+          }
+          if (item.resolvedTime) {
+            const normRes = formatCleanTimeValue(item.resolvedTime);
+            if (normRes !== item.resolvedTime) { item.resolvedTime = normRes; updated = true; }
+          }
+          if (Array.isArray(item.statusLogs)) {
+            item.statusLogs.forEach(log => {
+              if (log && log.timestamp) {
+                const normTs = formatCleanTimeValue(log.timestamp);
+                if (normTs !== log.timestamp) { log.timestamp = normTs; updated = true; }
+              }
+            });
+          }
+        });
+        if (updated) {
+          localStorage.setItem('ttList', JSON.stringify(ttList));
+        }
+      }
+      document.getElementById('ttInformedTime').value = getFormattedTime();
+      if (document.getElementById('ttNumber')) {
+        document.getElementById('ttNumber').value = getNextSerialTicketNumber();
+      }
+      updateSiteCount();
+    });
+  </script>
+  <script src="main.js"></script>
+</body>
+</html>

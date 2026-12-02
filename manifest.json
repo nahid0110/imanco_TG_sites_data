@@ -1,0 +1,25 @@
+{
+  "name": "Telecom TT Management System",
+  "short_name": "TT System",
+  "description": "Telecom Site Search & Trouble Ticket Management System",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#06030c",
+  "theme_color": "#212529",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='36' fill='%23212529'/%3E%3Ccircle cx='96' cy='72' r='22' fill='%23FFA803'/%3E%3Cpath d='M96 94 L68 152 M96 94 L124 152 M76 122 L116 122' stroke='%23FFA803' stroke-width='10' stroke-linecap='round' fill='none'/%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='96' fill='%23212529'/%3E%3Ccircle cx='256' cy='192' r='58' fill='%23FFA803'/%3E%3Cpath d='M256 250 L180 405 M256 250 L332 405 M202 325 L310 325' stroke='%23FFA803' stroke-width='26' stroke-linecap='round' fill='none'/%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
