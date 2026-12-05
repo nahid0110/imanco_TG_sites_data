@@ -1803,8 +1803,7 @@ const matrixData = [
     "3rd Escalation": "",
     "Phone Number22": "",
     "Start Date": "21-AUG-2026",
-    "Stop date": "Running",
-    "": "ZMM127 - 25 Nov already HO"
+    "Stop date": "Running"
   },
   {
     "Site ID": "ZMM117",
