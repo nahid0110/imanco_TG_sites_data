@@ -645,7 +645,7 @@ const matrixData = [
     "Latitude": 21.73736,
     "Longitude": 39.21799,
     "Supplier": "IMANCO",
-    "Mode": "Running",
+    "Mode": "Stop",
     "Location": "",
     "Customer": "Nokia Arabia",
     "Project": "TAWAL",
@@ -658,7 +658,8 @@ const matrixData = [
     "3rd Escalation": "",
     "Phone Number22": "",
     "Start Date": "21-JUL-2025",
-    "Stop date": "Running"
+    "Stop date": "Stop",
+    "": "TG Disconnect"
   },
   {
     "Site ID": "ZJE531",
