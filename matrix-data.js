@@ -4081,7 +4081,6 @@ const matrixData = [
     "Phone Number2": 548408381,
     "3rd Escalation": "Mohamed Tolba",
     "Phone Number22": "53 511 8565",
-    "": "New Site - Still didn't get UP",
     "Start Date": "N/A",
     "Stop date": "Running"
   },
