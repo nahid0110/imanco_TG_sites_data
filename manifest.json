@@ -1,0 +1,25 @@
+{
+  "name": "Telecom TT Management System",
+  "short_name": "TT System",
+  "description": "Telecom Trouble Ticket Management & Site Database Dashboard (Online & Offline Ready)",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#06030c",
+  "theme_color": "#0f172a",
+  "icons": [
+    {
+      "src": "./icon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512x512.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any maskable"
+    }
+  ]
+}
