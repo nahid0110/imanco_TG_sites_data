@@ -1508,7 +1508,7 @@ const matrixData = [
     "Latitude": 18.2875,
     "Longitude": 42.7023,
     "Supplier": "IMAN-CO",
-    "Mode": "Running",
+    "Mode": "Stop",
     "Location": "",
     "Customer": "TAWAL",
     "Project": "TAWAL",
@@ -1521,7 +1521,8 @@ const matrixData = [
     "3rd Escalation": "",
     "Phone Number22": "",
     "Start Date": "19-JUL-2026",
-    "Stop date": "Running"
+    "Stop date": "Stop",
+    "": "TG Disconnect | Running by SCECO"
   },
   {
     "Site ID": "N3352",
@@ -4664,7 +4665,7 @@ const matrixData = [
     "Latitude": 25.608343,
     "Longitude": 39.24585,
     "Supplier": "IMAN-CO",
-    "Mode": "Running",
+    "Mode": "Stop",
     "Location": "",
     "Customer": "N/A",
     "Project": "N/A",
@@ -4677,7 +4678,8 @@ const matrixData = [
     "3rd Escalation": "Mohamed Tolba",
     "Phone Number22": "53 511 8565",
     "Start Date": "N/A",
-    "Stop date": "Running"
+    "Stop date": "Stop",
+    "": "TG Disconnect | Running by SCECO"
   },
   {
     "Site ID": "KHR2256",
