@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Telecom TT Management System</title>
+  <title>IMAN-Co TT Management System</title>
   <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32x32.png">
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
   <link rel="manifest" href="./manifest.json">
@@ -1137,7 +1137,7 @@
   <nav class="navbar navbar-expand-lg navbar-dark bg-dark fixed-top">
     <div class="container-fluid">
       <!-- Symbol Color Code: #FFA803 (Change #FFA803 below to update the symbol color later) -->
-      <a class="navbar-brand m-0" href="#"><i class="fa-solid fa-tower-cell me-2" style="color: #FFA803;"></i>TT Management System</a>
+      <a class="navbar-brand m-0" href="#"><i class="fa-solid fa-tower-cell me-2" style="color: #FFA803;"></i>IMAN-Co TT Management System</a>
       <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
         <span class="navbar-toggler-icon"></span>
       </button>
@@ -1199,7 +1199,7 @@
             </div>
 
             <div id="searchNotFound" class="search-alert-red">
-              <i class="fa-solid fa-circle-exclamation me-2"></i> <strong id="searchNotFoundText">Site ID Not Found!</strong> Please check the Site ID and try again.
+              <i class="fa-solid fa-circle-exclamation me-2"></i> <strong id="searchNotFoundText">Site Not Under US_!</strong> Please check the Site ID and try again.
             </div>
           </div>
 
@@ -1918,43 +1918,65 @@
     })();
 
     // 馃煝 [TECHNICIAN WHATSAPP AUTO MESSAGE TEMPLATE]
+    // [TECHNICIAN WHATSAPP AUTO MESSAGE TEMPLATE]
     const WA_FAULT_OPTIONS = [
-      { label: 'Site Down', emoji: '⚠' },
-              { label: 'Power Alarm', emoji: '⚠' },
-      { label: 'Power Fail Major', emoji: '⚠' },
-      { label: 'Power Fail Minor', emoji: '⚠' },
-      { label: 'Battery Discharge Alarm', emoji: '⚠' },
-      { label: 'Generator 1 Fault', emoji: '⚠' },
-      { label: 'Generator 2 Fault', emoji: '⚠' },
-      { label: 'Generator Low Fuel Day Tank', emoji: '⚠' }
+      { label: 'Site Down', emoji: '🚨' },
+      { label: 'Power Alarm', emoji: '⚠️' },
+      { label: 'Power Fail Major', emoji: '⚠️' },
+      { label: 'Power Fail Minor', emoji: '⚠️' },
+      { label: 'Battery Discharge Alarm', emoji: '⚠️' },
+      { label: 'Generator 1 Fault', emoji: '⚠️' },
+      { label: 'Generator 2 Fault', emoji: '⚠️' },
+      { label: 'Generator Low Fuel Day Tank', emoji: '⚠️' }
     ];
+
+    const SITE_ID_BOLD_FONT_MAP = {
+      'A': '𝐀', 'B': '𝐁', 'C': '𝐂', 'D': '𝐃', 'E': '𝐄', 'F': '𝐅', 'G': '𝐆',
+      'H': '𝐇', 'I': '𝐈', 'J': '𝐉', 'K': '𝐊', 'L': '𝐋', 'M': '𝐌', 'N': '𝐍',
+      'O': '𝐎', 'P': '𝐏', 'Q': '𝐐', 'R': '𝐑', 'S': '𝐒', 'T': '𝐓', 'U': '𝐔',
+      'V': '𝐕', 'W': '𝐖', 'X': '𝐗', 'Y': '𝐘', 'Z': '𝐙',
+      '0': '𝟎', '1': '𝟏', '2': '𝟐', '3': '𝟑', '4': '𝟒',
+      '5': '𝟓', '6': '𝟔', '7': '𝟕', '8': '𝟖', '9': '𝟗'
+    };
+
+    function formatSiteIdBoldFont(siteId) {
+      return String(siteId || '')
+        .trim()
+        .toUpperCase()
+        .split('')
+        .map(ch => SITE_ID_BOLD_FONT_MAP[ch] || ch)
+        .join('');
+    }
 
     const TECHNICIAN_WA_TEMPLATE = `Salam {technicianName} Vhai,
 
-*Site ID: {siteId}*
+Site ID: *{siteId}*
 District: {district} 
 Region: {region}
 
-*{faultEmoji} {faultName}*
+{faultLines}
 
-Please share us actual ETA.`;
+Please check this issue & share ETA...`;
 
     let waPopupState = {
       waNum: '',
       siteObj: null,
       techName: '',
-      selectedFault: WA_FAULT_OPTIONS[0],
+      selectedFaults: [WA_FAULT_OPTIONS[0]],
       modalObj: null
     };
 
-    function buildTechnicianWaMessage(siteObj, techName, faultObj) {
-      const siteId = String((siteObj && siteObj['Site ID']) || '').trim();
+    function buildTechnicianWaMessage(siteObj, techName, faultsArr) {
+      const rawSiteId = String((siteObj && siteObj['Site ID']) || '').trim();
+      const siteId = formatSiteIdBoldFont(rawSiteId);
       const district = String((siteObj && siteObj['District']) || 'N/A').trim();
       const region = String((siteObj && siteObj['Region']) || 'N/A').trim();
       const customer = String((siteObj && siteObj['Customer']) || 'N/A').trim();
       const project = String((siteObj && siteObj['Project']) || 'N/A').trim();
       const name = String(techName || 'Technician').trim();
-      const fObj = faultObj || WA_FAULT_OPTIONS[0];
+
+      let list = Array.isArray(faultsArr) ? faultsArr : (faultsArr ? [faultsArr] : []);
+      const faultLines = list.map(fObj => `*${fObj.emoji} ${fObj.label}*`).join('\n');
 
       return TECHNICIAN_WA_TEMPLATE
         .replace(/\{siteId\}/g, siteId)
@@ -1963,15 +1985,14 @@ Please share us actual ETA.`;
         .replace(/\{region\}/g, region)
         .replace(/\{customer\}/g, customer)
         .replace(/\{project\}/g, project)
-        .replace(/\{faultName\}/g, fObj.label)
-        .replace(/\{faultEmoji\}/g, fObj.emoji);
+        .replace(/\{faultLines\}/g, faultLines);
     }
 
-    // 馃煝 [TECHNICIAN WHATSAPP URL GENERATOR FUNCTION]
-    function getTechnicianWaUrl(phoneStr, siteObj, techName, faultObj) {
+    // [TECHNICIAN WHATSAPP URL GENERATOR FUNCTION]
+    function getTechnicianWaUrl(phoneStr, siteObj, techName, faultsArr) {
       const waNum = formatPhoneForWa(phoneStr);
       if (!waNum) return '';
-      const messageText = buildTechnicianWaMessage(siteObj, techName, faultObj);
+      const messageText = buildTechnicianWaMessage(siteObj, techName, faultsArr);
       return `https://api.whatsapp.com/send?phone=${waNum}&text=${encodeURIComponent(messageText)}`;
     }
 
@@ -1982,7 +2003,7 @@ Please share us actual ETA.`;
       waPopupState.waNum = waNum;
       waPopupState.siteObj = currentSearchedSite;
       waPopupState.techName = techName || 'Technician';
-      waPopupState.selectedFault = WA_FAULT_OPTIONS[0];
+      waPopupState.selectedFaults = [WA_FAULT_OPTIONS[0]];
 
       const metaEl = document.getElementById('waFaultModalMeta');
       if (metaEl) {
@@ -2005,7 +2026,7 @@ Please share us actual ETA.`;
       const listEl = document.getElementById('waFaultButtonsList');
       if (!listEl) return;
       listEl.innerHTML = WA_FAULT_OPTIONS.map((opt, idx) => {
-        const isActive = waPopupState.selectedFault && waPopupState.selectedFault.label === opt.label;
+        const isActive = waPopupState.selectedFaults.some(f => f.label === opt.label);
         return `
           <button type="button" class="fault-option-btn ${isActive ? 'active' : ''}" onclick="selectWaFault(${idx})">
             <span>${opt.emoji} ${escapeHtmlAttr(opt.label)}</span>
@@ -2018,7 +2039,12 @@ Please share us actual ETA.`;
     function selectWaFault(idx) {
       const opt = WA_FAULT_OPTIONS[idx];
       if (!opt) return;
-      waPopupState.selectedFault = opt;
+      const existingIndex = waPopupState.selectedFaults.findIndex(f => f.label === opt.label);
+      if (existingIndex !== -1) {
+        waPopupState.selectedFaults.splice(existingIndex, 1);
+      } else {
+        waPopupState.selectedFaults.push(opt);
+      }
       renderWaFaultPopupButtons();
       updateWaFaultPreview();
     }
@@ -2029,16 +2055,20 @@ Please share us actual ETA.`;
       previewEl.textContent = buildTechnicianWaMessage(
         waPopupState.siteObj,
         waPopupState.techName,
-        waPopupState.selectedFault
+        waPopupState.selectedFaults
       );
     }
 
     function copyWaPopupMessage() {
       if (!waPopupState.siteObj) return;
+      if (waPopupState.selectedFaults.length === 0) {
+        alert('Please select at least one fault / alarm.');
+        return;
+      }
       const msg = buildTechnicianWaMessage(
         waPopupState.siteObj,
         waPopupState.techName,
-        waPopupState.selectedFault
+        waPopupState.selectedFaults
       );
       navigator.clipboard.writeText(msg).then(() => {
         alert('Message copied to clipboard!');
@@ -2050,11 +2080,15 @@ Please share us actual ETA.`;
 
     function sendWaPopupMessage() {
       if (!waPopupState.waNum || !waPopupState.siteObj) return;
+      if (waPopupState.selectedFaults.length === 0) {
+        alert('Please select at least one fault / alarm.');
+        return;
+      }
       const url = getTechnicianWaUrl(
         waPopupState.waNum,
         waPopupState.siteObj,
         waPopupState.techName,
-        waPopupState.selectedFault
+        waPopupState.selectedFaults
       );
       if (url) {
         window.open(url, '_blank');
@@ -2700,7 +2734,7 @@ Please share us actual ETA.`;
         if (showNotFoundAlert) {
           const notFoundTextEl = document.getElementById('searchNotFoundText');
           if (notFoundTextEl) {
-            notFoundTextEl.innerText = `${q} Site ID Not Found!`;
+            notFoundTextEl.innerText = `${q} Site Not Under US_!`;
           }
           alertNotFound.style.display = 'block';
         }
